@@ -231,6 +231,14 @@ pub struct IArtistServiceSetArtistImageByUrlArgs {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct IArtistServiceTopSongsArgs {
+    #[serde(rename = "artistId")]
+    pub artist_id: PlatformUUID,
+    pub limit: i32,
+    pub order: ArtistTopSongOrder,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct IArtistServiceAddAliasArgs {
     #[serde(rename = "artistId")]
     pub artist_id: PlatformUUID,
@@ -2001,6 +2009,173 @@ pub struct IMetadataServiceImage {
     pub animated: bool,
 }
 
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub enum ArtistTopSongOrder {
+    #[serde(rename = "GLOBAL_LISTENS")]
+    GlobalListens,
+    #[serde(rename = "OWN_LISTENS")]
+    OwnListens,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct ArtistTopSong {
+    pub song: UserSong,
+    #[serde(rename = "globalListenCount")]
+    pub global_listen_count: Option<i64>,
+    #[serde(rename = "globalUserCount")]
+    pub global_user_count: Option<i64>,
+    #[serde(rename = "ownListenCount")]
+    pub own_listen_count: i64,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct UserSong {
+    pub id: PlatformUUID,
+    pub title: String,
+    pub artists: Vec<ArtistCredit>,
+    pub album: Option<Album>,
+    pub duration: i64,
+    pub explicit: bool,
+    #[serde(rename = "releaseDate")]
+    pub release_date: Option<PlatformDateTime>,
+    pub path: String,
+    #[serde(rename = "originalUrl")]
+    pub original_url: String,
+    #[serde(rename = "trackNumber")]
+    pub track_number: i32,
+    #[serde(rename = "discNumber")]
+    pub disc_number: i32,
+    pub copyright: String,
+    pub audio: Option<AudioInfo>,
+    pub atmos: Option<AudioInfo>,
+    #[serde(rename = "coverId")]
+    pub cover_id: Option<PlatformUUID>,
+    #[serde(rename = "blurHash")]
+    pub blur_hash: Option<String>,
+    #[serde(rename = "musicBrainzId")]
+    pub music_brainz_id: Option<PlatformUUID>,
+    pub isrc: Option<String>,
+    pub genres: Vec<Genre>,
+    #[serde(rename = "animatedCoverId")]
+    pub animated_cover_id: Option<PlatformUUID>,
+    #[serde(rename = "animatedCoverImageId")]
+    pub animated_cover_image_id: Option<PlatformUUID>,
+    #[serde(rename = "animatedCoverBlurHash")]
+    pub animated_cover_blur_hash: Option<String>,
+    #[serde(rename = "audioStartMs")]
+    pub audio_start_ms: Option<i64>,
+    pub tags: Vec<TitleTag>,
+    #[serde(rename = "lyricsInfo")]
+    pub lyrics_info: Option<SongLyricsInfo>,
+    #[serde(rename = "isFavourite")]
+    pub is_favourite: Option<bool>,
+    #[serde(rename = "userSongCreatedAt")]
+    pub user_song_created_at: Option<PlatformDate>,
+    #[serde(rename = "userSongUpdatedAt")]
+    pub user_song_updated_at: Option<PlatformDate>,
+    #[serde(rename = "likeLevel")]
+    pub like_level: Option<LikeLevel>,
+    #[serde(rename = "superLikedAt")]
+    pub super_liked_at: Option<PlatformDate>,
+    #[serde(rename = "playbackTags")]
+    pub playback_tags: Vec<TimecodeTag>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct AudioInfo {
+    pub codec: String,
+    #[serde(rename = "sampleRate")]
+    pub sample_rate: i32,
+    #[serde(rename = "bitsPerSample")]
+    pub bits_per_sample: i32,
+    #[serde(rename = "bitRate")]
+    pub bit_rate: i64,
+    #[serde(rename = "fileSize")]
+    pub file_size: i64,
+    pub channels: i32,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct SongLyricsInfo {
+    pub available: bool,
+    #[serde(rename = "syncLevel")]
+    pub sync_level: Option<LyricsSyncLevel>,
+    pub levels: Vec<LyricsSyncLevel>,
+    pub instrumental: bool,
+    #[serde(rename = "defaultCandidateId")]
+    pub default_candidate_id: Option<PlatformUUID>,
+    #[serde(rename = "defaultProvider")]
+    pub default_provider: Option<String>,
+    #[serde(rename = "candidateCount")]
+    pub candidate_count: i32,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub enum LyricsSyncLevel {
+    #[serde(rename = "PLAIN")]
+    Plain,
+    #[serde(rename = "LINE")]
+    Line,
+    #[serde(rename = "WORD")]
+    Word,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub enum LikeLevel {
+    #[serde(rename = "NONE")]
+    None,
+    #[serde(rename = "LIKE")]
+    Like,
+    #[serde(rename = "SUPER")]
+    Super,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct TimecodeTag {
+    pub id: PlatformUUID,
+    #[serde(rename = "userId")]
+    pub user_id: PlatformUUID,
+    #[serde(rename = "songId")]
+    pub song_id: PlatformUUID,
+    #[serde(rename = "type")]
+    pub r#type: TimecodeTagType,
+    pub text: String,
+    #[serde(rename = "timestampMs")]
+    pub timestamp_ms: i64,
+    #[serde(rename = "endMs")]
+    pub end_ms: Option<i64>,
+    #[serde(rename = "createdAt")]
+    pub created_at: i64,
+    #[serde(rename = "updatedAt")]
+    pub updated_at: i64,
+    pub action: TimecodeTagAction,
+    pub fade: bool,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub enum TimecodeTagType {
+    #[serde(rename = "CHAPTER")]
+    Chapter,
+    #[serde(rename = "MARKER")]
+    Marker,
+    #[serde(rename = "NOTE")]
+    Note,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub enum TimecodeTagAction {
+    #[serde(rename = "NONE")]
+    None,
+    #[serde(rename = "PLAY_ONLY")]
+    PlayOnly,
+    #[serde(rename = "SKIP")]
+    Skip,
+    #[serde(rename = "SKIP_TO")]
+    SkipTo,
+    #[serde(rename = "PLAY_UNTIL")]
+    PlayUntil,
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ArtistAlias {
     #[serde(rename = "artistId")]
@@ -2336,154 +2511,6 @@ pub struct CollectionSongMatch {
     pub song: UserSong,
     #[serde(rename = "directMember")]
     pub direct_member: bool,
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct UserSong {
-    pub id: PlatformUUID,
-    pub title: String,
-    pub artists: Vec<ArtistCredit>,
-    pub album: Option<Album>,
-    pub duration: i64,
-    pub explicit: bool,
-    #[serde(rename = "releaseDate")]
-    pub release_date: Option<PlatformDateTime>,
-    pub path: String,
-    #[serde(rename = "originalUrl")]
-    pub original_url: String,
-    #[serde(rename = "trackNumber")]
-    pub track_number: i32,
-    #[serde(rename = "discNumber")]
-    pub disc_number: i32,
-    pub copyright: String,
-    pub audio: Option<AudioInfo>,
-    pub atmos: Option<AudioInfo>,
-    #[serde(rename = "coverId")]
-    pub cover_id: Option<PlatformUUID>,
-    #[serde(rename = "blurHash")]
-    pub blur_hash: Option<String>,
-    #[serde(rename = "musicBrainzId")]
-    pub music_brainz_id: Option<PlatformUUID>,
-    pub isrc: Option<String>,
-    pub genres: Vec<Genre>,
-    #[serde(rename = "animatedCoverId")]
-    pub animated_cover_id: Option<PlatformUUID>,
-    #[serde(rename = "animatedCoverImageId")]
-    pub animated_cover_image_id: Option<PlatformUUID>,
-    #[serde(rename = "animatedCoverBlurHash")]
-    pub animated_cover_blur_hash: Option<String>,
-    #[serde(rename = "audioStartMs")]
-    pub audio_start_ms: Option<i64>,
-    pub tags: Vec<TitleTag>,
-    #[serde(rename = "lyricsInfo")]
-    pub lyrics_info: Option<SongLyricsInfo>,
-    #[serde(rename = "isFavourite")]
-    pub is_favourite: Option<bool>,
-    #[serde(rename = "userSongCreatedAt")]
-    pub user_song_created_at: Option<PlatformDate>,
-    #[serde(rename = "userSongUpdatedAt")]
-    pub user_song_updated_at: Option<PlatformDate>,
-    #[serde(rename = "likeLevel")]
-    pub like_level: Option<LikeLevel>,
-    #[serde(rename = "superLikedAt")]
-    pub super_liked_at: Option<PlatformDate>,
-    #[serde(rename = "playbackTags")]
-    pub playback_tags: Vec<TimecodeTag>,
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct AudioInfo {
-    pub codec: String,
-    #[serde(rename = "sampleRate")]
-    pub sample_rate: i32,
-    #[serde(rename = "bitsPerSample")]
-    pub bits_per_sample: i32,
-    #[serde(rename = "bitRate")]
-    pub bit_rate: i64,
-    #[serde(rename = "fileSize")]
-    pub file_size: i64,
-    pub channels: i32,
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct SongLyricsInfo {
-    pub available: bool,
-    #[serde(rename = "syncLevel")]
-    pub sync_level: Option<LyricsSyncLevel>,
-    pub levels: Vec<LyricsSyncLevel>,
-    pub instrumental: bool,
-    #[serde(rename = "defaultCandidateId")]
-    pub default_candidate_id: Option<PlatformUUID>,
-    #[serde(rename = "defaultProvider")]
-    pub default_provider: Option<String>,
-    #[serde(rename = "candidateCount")]
-    pub candidate_count: i32,
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
-pub enum LyricsSyncLevel {
-    #[serde(rename = "PLAIN")]
-    Plain,
-    #[serde(rename = "LINE")]
-    Line,
-    #[serde(rename = "WORD")]
-    Word,
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
-pub enum LikeLevel {
-    #[serde(rename = "NONE")]
-    None,
-    #[serde(rename = "LIKE")]
-    Like,
-    #[serde(rename = "SUPER")]
-    Super,
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct TimecodeTag {
-    pub id: PlatformUUID,
-    #[serde(rename = "userId")]
-    pub user_id: PlatformUUID,
-    #[serde(rename = "songId")]
-    pub song_id: PlatformUUID,
-    #[serde(rename = "type")]
-    pub r#type: TimecodeTagType,
-    pub text: String,
-    #[serde(rename = "timestampMs")]
-    pub timestamp_ms: i64,
-    #[serde(rename = "endMs")]
-    pub end_ms: Option<i64>,
-    #[serde(rename = "createdAt")]
-    pub created_at: i64,
-    #[serde(rename = "updatedAt")]
-    pub updated_at: i64,
-    pub action: TimecodeTagAction,
-    pub fade: bool,
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
-pub enum TimecodeTagType {
-    #[serde(rename = "CHAPTER")]
-    Chapter,
-    #[serde(rename = "MARKER")]
-    Marker,
-    #[serde(rename = "NOTE")]
-    Note,
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
-pub enum TimecodeTagAction {
-    #[serde(rename = "NONE")]
-    None,
-    #[serde(rename = "PLAY_ONLY")]
-    PlayOnly,
-    #[serde(rename = "SKIP")]
-    Skip,
-    #[serde(rename = "SKIP_TO")]
-    SkipTo,
-    #[serde(rename = "PLAY_UNTIL")]
-    PlayUntil,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -4878,6 +4905,7 @@ pub trait IArtistService {
     fn set_artist_image_by_url<'life0, 'async_trait>(&'life0 self, id: PlatformUUID, url: String) -> Pin<Box<dyn std::future::Future<Output = Result<Option<Artist>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn artists_without_music_brainz_id(&self, ) -> RpcStream<Artist>;
     fn artist_ids_without_music_brainz_id(&self, ) -> RpcStream<PlatformUUID>;
+    fn top_songs<'life0, 'async_trait>(&'life0 self, artist_id: PlatformUUID, limit: i32, order: ArtistTopSongOrder) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<ArtistTopSong>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn aliases<'life0, 'async_trait>(&'life0 self, id: PlatformUUID) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<ArtistAlias>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn add_alias<'life0, 'async_trait>(&'life0 self, artist_id: PlatformUUID, name: String) -> Pin<Box<dyn std::future::Future<Output = Result<bool, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn remove_alias<'life0, 'async_trait>(&'life0 self, artist_id: PlatformUUID, name: String) -> Pin<Box<dyn std::future::Future<Output = Result<bool, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
@@ -5783,6 +5811,12 @@ impl IArtistService for RpcClient {
     }
     fn artist_ids_without_music_brainz_id(&self, ) -> RpcStream<PlatformUUID> {
         self.subscribe("IArtistService", "artistIdsWithoutMusicBrainzId", &())
+    }
+    fn top_songs<'life0, 'async_trait>(&'life0 self, artist_id: PlatformUUID, limit: i32, order: ArtistTopSongOrder) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<ArtistTopSong>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            let args = IArtistServiceTopSongsArgs { artist_id, limit, order };
+            self.call("IArtistService", "topSongs", &args).await
+        })
     }
     fn aliases<'life0, 'async_trait>(&'life0 self, id: PlatformUUID) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<ArtistAlias>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
         Box::pin(async move {

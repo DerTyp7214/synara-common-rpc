@@ -120,6 +120,14 @@ interface IArtistService {
     fun artistIdsWithoutMusicBrainzId(): Flow<PlatformUUID>
 
     @RestGet
+    @RpcDoc("List the artist's library songs ranked by popularity. The list holds the artist's most listened songs across all listeners and the artist's songs the current user has listened to.")
+    suspend fun topSongs(
+        @RpcParamDoc("The artist unique identifier.") artistId: PlatformUUID,
+        @RpcParamDoc("Maximum number of songs. Clamped to 1..100.") limit: Int = 50,
+        @RpcParamDoc("How the songs are ranked.") order: ArtistTopSongOrder = ArtistTopSongOrder.GLOBAL_LISTENS,
+    ): List<ArtistTopSong>
+
+    @RestGet
     @RpcDoc("List aliases for an artist.")
     suspend fun aliases(@RpcParamDoc("The artist unique identifier.") id: PlatformUUID): List<ArtistAlias>
 
