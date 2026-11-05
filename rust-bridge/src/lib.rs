@@ -259,6 +259,13 @@ pub struct IAuthServiceAuthenticateArgs {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct IChartServiceAppleChartArgs {
+    pub country: String,
+    pub kind: AppleChartKind,
+    pub limit: i32,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct IClientRequestServiceCompleteArgs {
     #[serde(rename = "requestId")]
     pub request_id: PlatformUUID,
@@ -2302,6 +2309,41 @@ pub enum ChangeTopic {
     Listens,
     #[serde(rename = "LISTENBRAINZ_STATUS")]
     ListenbrainzStatus,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub enum AppleChartKind {
+    #[serde(rename = "SONGS")]
+    Songs,
+    #[serde(rename = "ALBUMS")]
+    Albums,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct AppleChart {
+    pub country: String,
+    pub kind: AppleChartKind,
+    #[serde(rename = "updatedAt")]
+    pub updated_at: i64,
+    pub entries: Vec<AppleChartEntry>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct AppleChartEntry {
+    pub rank: i32,
+    #[serde(rename = "appleId")]
+    pub apple_id: String,
+    pub name: String,
+    #[serde(rename = "artistName")]
+    pub artist_name: String,
+    #[serde(rename = "releaseDate")]
+    pub release_date: Option<String>,
+    #[serde(rename = "artworkUrl")]
+    pub artwork_url: Option<String>,
+    pub url: String,
+    pub genres: Vec<String>,
+    pub song: Option<UserSong>,
+    pub album: Option<Album>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -4934,6 +4976,10 @@ pub trait IChangeService {
     fn observe_changes(&self, ) -> RpcStream<Change>;
 }
 
+pub trait IChartService {
+    fn apple_chart<'life0, 'async_trait>(&'life0 self, country: String, kind: AppleChartKind, limit: i32) -> Pin<Box<dyn std::future::Future<Output = Result<AppleChart, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+}
+
 pub trait IClientRequestService {
     fn observe_requests(&self, ) -> RpcStream<ClientRequest>;
     fn connect(&self, description: ClientDescription) -> RpcStream<ClientRequest>;
@@ -5896,6 +5942,14 @@ impl IBackupService for RpcClient {
 impl IChangeService for RpcClient {
     fn observe_changes(&self, ) -> RpcStream<Change> {
         self.subscribe("IChangeService", "observeChanges", &())
+    }
+}
+impl IChartService for RpcClient {
+    fn apple_chart<'life0, 'async_trait>(&'life0 self, country: String, kind: AppleChartKind, limit: i32) -> Pin<Box<dyn std::future::Future<Output = Result<AppleChart, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            let args = IChartServiceAppleChartArgs { country, kind, limit };
+            self.call("IChartService", "appleChart", &args).await
+        })
     }
 }
 impl IClientRequestService for RpcClient {
