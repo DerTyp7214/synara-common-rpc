@@ -3155,6 +3155,8 @@ pub struct ListeningStreaks {
     pub current_streak_days: i32,
     #[serde(rename = "longestStreakDays")]
     pub longest_streak_days: i32,
+    #[serde(rename = "longestStreakInRangeDays")]
+    pub longest_streak_in_range_days: i32,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]

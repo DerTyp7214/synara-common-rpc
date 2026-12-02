@@ -94,12 +94,14 @@ data class ListenClock(
 )
 
 @Serializable
-@ModelDoc("Daily listening streaks, computed over the full listen history in the requested timezone.")
+@ModelDoc("Daily listening streaks in the requested timezone. The current and longest streaks cover the full listen history, the longest streak in range covers only runs that include a day of the requested range.")
 data class ListeningStreaks(
     @FieldDoc("Consecutive days with at least one listen, ending today or yesterday.")
     val currentStreakDays: Int,
-    @FieldDoc("Longest run of consecutive days with at least one listen.")
+    @FieldDoc("Longest run of consecutive days with at least one listen over the full history.")
     val longestStreakDays: Int,
+    @FieldDoc("Longest run of consecutive days with at least one listen that includes a day inside the requested range. Runs that start before or end after the range count with their full length.")
+    val longestStreakInRangeDays: Int = 0,
 )
 
 @Serializable
@@ -200,7 +202,7 @@ data class ListeningStats(
     val topAlbums: List<TopAlbumEntry>,
     @FieldDoc("Hour-of-day and day-of-week listen distribution for the range.")
     val listenClock: ListenClock,
-    @FieldDoc("Daily listening streaks over the full history.")
+    @FieldDoc("Daily listening streaks. The current and longest streaks cover the full history, the longest streak in range covers only runs that include a day of the requested range.")
     val streaks: ListeningStreaks,
     @FieldDoc("Songs and artists first listened to within the range.")
     val discoveries: Discoveries,
