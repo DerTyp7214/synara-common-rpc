@@ -9,8 +9,10 @@ class TidalParser : UrlParser() {
     override fun canHandle(url: String): Boolean {
         if (handlePrefix(url) != null) return true
         val host = getUri(url)?.host?.lowercase() ?: ""
-        return host.contains("tidal.com")
+        return isTidalHost(host)
     }
+
+    private fun isTidalHost(host: String): Boolean = host == "tidal.com" || host.endsWith(".tidal.com")
 
     override suspend fun parse(url: String): Pair<String, Type?>? {
         if (!canHandle(url)) return null
@@ -20,7 +22,7 @@ class TidalParser : UrlParser() {
         val host = uri.host.lowercase()
         var path = uri.encodedPath
 
-        if (!host.contains("tidal.com")) return null
+        if (!isTidalHost(host)) return null
 
         if (path.startsWith("/browse")) {
             path = path.removePrefix("/browse")

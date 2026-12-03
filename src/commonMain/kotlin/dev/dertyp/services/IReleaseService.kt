@@ -8,7 +8,6 @@ import dev.dertyp.data.RequiresCapability
 import dev.dertyp.data.UserCapability
 import dev.dertyp.rpc.annotations.RestDelete
 import dev.dertyp.rpc.annotations.RestPost
-import dev.dertyp.rpc.annotations.RestPublic
 import dev.dertyp.rpc.annotations.RpcDoc
 import dev.dertyp.rpc.annotations.RpcParamDoc
 import dev.dertyp.services.models.FollowedArtist
@@ -56,7 +55,6 @@ interface IReleaseService {
         @RpcParamDoc("Number of items per page.") pageSize: Int = 150
     ): PaginatedResponse<RecentRelease>
 
-    @RestPublic
     @RpcDoc("Retrieve the cover image for a recent release, served from local storage when persisted or proxied from the Cover Art Archive on demand.")
     suspend fun getReleaseImage(
         @RpcParamDoc("The MusicBrainz release-group UUID of the recent release, or the provider release id for non-MusicBrainz sources.") releaseId: PlatformUUID,

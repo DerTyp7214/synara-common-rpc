@@ -1,6 +1,7 @@
 package dev.dertyp.services
 
 import dev.dertyp.PlatformUUID
+import dev.dertyp.data.RequiresAdmin
 import dev.dertyp.rpc.annotations.RpcDoc
 import dev.dertyp.rpc.annotations.RpcParamDoc
 import dev.dertyp.services.models.SyncedLyrics
@@ -18,6 +19,7 @@ interface ILyricsService {
         @RpcParamDoc("Optional raw lyrics text to transcribe.") lyrics: String? = null
     ): SyncedLyrics?
 
+    @RequiresAdmin
     @RpcDoc("Start the background lyrics synchronization worker.")
     suspend fun startSyncWorker(): Boolean
 }
