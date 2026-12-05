@@ -23,6 +23,11 @@ interface IRecommendationService {
         @RpcParamDoc("The maximum number of results to return.") limit: Int = 50
     ): List<UserSong>
 
+    @RpcDoc("A mix of songs that sound like the user's super-liked songs. The songs are grouped by the different styles among the super-liked songs, and every style gets a share of the mix. Super-liked songs and songs the user heard in the last seven days are left out. Empty when the user has no super-liked songs.")
+    suspend fun getSuperLikeMix(
+        @RpcParamDoc("The maximum number of results to return.") limit: Int = 50
+    ): List<UserSong>
+
     @RpcDoc("Songs belonging to a given mood cluster.")
     suspend fun getMoodPlaylist(
         @RpcParamDoc("The mood label, as returned by getMoods.") mood: String,
