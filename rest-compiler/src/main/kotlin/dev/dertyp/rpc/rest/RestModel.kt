@@ -57,6 +57,7 @@ class RestRoute(
     val needsProbe: Boolean,
     val multiBody: Boolean,
     val returnsNullable: Boolean,
+    val noContentOnNull: Boolean,
     val clientWireType: TypeName?,
     val clientTransform: CodeBlock?
 )

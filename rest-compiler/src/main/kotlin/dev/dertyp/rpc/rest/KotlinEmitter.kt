@@ -190,6 +190,9 @@ class KotlinEmitter(private val restPackage: String) {
             else -> body.addStatement("body<%T>()", route.safeReturnType)
         }
         body.endControlFlow()
+        if (route.noContentOnNull) {
+            body.addStatement("%T.NoContent to { description = %S }", HTTP_STATUS_CODE, "Successful without a result")
+        }
         route.errors.forEach { error ->
             body.addStatement("%T.InternalServerError to { description = %S }", HTTP_STATUS_CODE, error)
         }
@@ -221,6 +224,8 @@ class KotlinEmitter(private val restPackage: String) {
 
         if (route.responseKind == ResponseKind.UNIT) {
             body.add("restInvoke {\n")
+        } else if (route.noContentOnNull) {
+            body.add("val result = restInvoke(%T.NoContent) {\n", HTTP_STATUS_CODE)
         } else {
             body.add("val result = restInvoke {\n")
         }

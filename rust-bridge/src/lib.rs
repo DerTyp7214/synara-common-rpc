@@ -4210,6 +4210,52 @@ pub enum TaskStatus {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct AdminHealthReport {
+    pub status: HealthStatus,
+    pub backups: BackupHealth,
+    pub tasks: Vec<TaskHealthCheck>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub enum HealthStatus {
+    #[serde(rename = "OK")]
+    Ok,
+    #[serde(rename = "WARNING")]
+    Warning,
+    #[serde(rename = "ERROR")]
+    Error,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct BackupHealth {
+    pub database: HealthCheck,
+    #[serde(rename = "userPlaylists")]
+    pub user_playlists: HealthCheck,
+    pub listens: HealthCheck,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct HealthCheck {
+    pub status: HealthStatus,
+    #[serde(rename = "lastRunAt")]
+    pub last_run_at: Option<i64>,
+    #[serde(rename = "lastSuccessAt")]
+    pub last_success_at: Option<i64>,
+    pub message: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct TaskHealthCheck {
+    pub key: String,
+    pub status: HealthStatus,
+    #[serde(rename = "lastRunAt")]
+    pub last_run_at: Option<i64>,
+    #[serde(rename = "lastSuccessAt")]
+    pub last_success_at: Option<i64>,
+    pub message: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct PlaybackReport {
     #[serde(rename = "songId")]
     pub song_id: PlatformUUID,
@@ -4971,7 +5017,7 @@ pub trait IBackupService {
     fn list_backups<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<BackupInfo>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn load_backup<'life0, 'async_trait>(&'life0 self, file_name: String) -> Pin<Box<dyn std::future::Future<Output = Result<(), String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn delete_backup<'life0, 'async_trait>(&'life0 self, file_name: String) -> Pin<Box<dyn std::future::Future<Output = Result<(), String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
-    fn create_backup<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<BackupResult, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+    fn create_backup<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<Option<BackupResult>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
 }
 
 pub trait IChangeService {
@@ -5301,6 +5347,7 @@ pub trait IScheduledTaskConfigurationService {
 pub trait IScheduledTaskLogService {
     fn get_grouped_logs<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<std::collections::HashMap<String, Vec<ScheduledTaskLog>>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn observe_grouped_logs(&self, ) -> RpcStream<std::collections::HashMap<String, Vec<ScheduledTaskLog>>>;
+    fn get_health_report<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<AdminHealthReport, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
 }
 
 pub trait IScrobbleService {
@@ -5935,7 +5982,7 @@ impl IBackupService for RpcClient {
             self.call("IBackupService", "deleteBackup", &file_name).await
         })
     }
-    fn create_backup<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<BackupResult, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+    fn create_backup<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<Option<BackupResult>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
         Box::pin(async move {
             self.call("IBackupService", "createBackup", &()).await
         })
@@ -7154,6 +7201,11 @@ impl IScheduledTaskLogService for RpcClient {
     }
     fn observe_grouped_logs(&self, ) -> RpcStream<std::collections::HashMap<String, Vec<ScheduledTaskLog>>> {
         self.subscribe("IScheduledTaskLogService", "observeGroupedLogs", &())
+    }
+    fn get_health_report<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<AdminHealthReport, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            self.call("IScheduledTaskLogService", "getHealthReport", &()).await
+        })
     }
 }
 impl IScrobbleService for RpcClient {

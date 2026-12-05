@@ -3,6 +3,7 @@ package dev.dertyp.services
 import dev.dertyp.data.RequiresAdmin
 import dev.dertyp.rpc.annotations.FieldDoc
 import dev.dertyp.rpc.annotations.ModelDoc
+import dev.dertyp.rpc.annotations.RestNoContentOnNull
 import dev.dertyp.rpc.annotations.RestPath
 import dev.dertyp.rpc.annotations.RpcDoc
 import dev.dertyp.rpc.annotations.RpcParamDoc
@@ -51,6 +52,10 @@ interface IBackupService {
     suspend fun deleteBackup(@RpcParamDoc("The name of the backup file.") fileName: String)
 
     @RequiresAdmin
-    @RpcDoc("Trigger the creation of a full system backup.", errors = ["SecurityException"])
-    suspend fun createBackup(): BackupResult
+    @RestNoContentOnNull
+    @RpcDoc(
+        "Start a full system backup as a background task and return once it has started. The result is null, progress and outcome appear in the scheduled task logs.",
+        errors = ["SecurityException", "IllegalStateException"]
+    )
+    suspend fun createBackup(): BackupResult?
 }

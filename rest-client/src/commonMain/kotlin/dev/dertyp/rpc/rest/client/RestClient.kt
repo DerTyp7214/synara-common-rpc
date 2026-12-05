@@ -14,6 +14,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.URLBuilder
 import io.ktor.http.Url
 import io.ktor.http.appendEncodedPathSegments
@@ -51,6 +52,14 @@ class RestClient(private val config: RestClientConfig) {
 
     suspend inline fun <reified T : Any> jsonOrNull(request: RestRequest): T? =
         jsonOrNull(AppJson.serializersModule.serializer<T>(), request)
+
+    suspend fun <T : Any> jsonOrNoContent(serializer: KSerializer<T>, request: RestRequest): T? =
+        call(request) {
+            if (it.status == HttpStatusCode.NoContent) null else AppJson.decodeFromString(serializer, it.bodyAsText())
+        }
+
+    suspend inline fun <reified T : Any> jsonOrNoContent(request: RestRequest): T? =
+        jsonOrNoContent(AppJson.serializersModule.serializer<T>(), request)
 
     suspend fun unit(request: RestRequest) {
         call(request) { }

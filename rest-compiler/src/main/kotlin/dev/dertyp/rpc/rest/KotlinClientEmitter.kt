@@ -154,7 +154,11 @@ class KotlinClientEmitter(private val clientPackage: String, private val logger:
         val call = CodeBlock.of(
             "this.%N.%L<%T>(\n%L\n)",
             CLIENT_PROPERTY,
-            if (route.returnsNullable) "jsonOrNull" else "json",
+            when {
+                route.noContentOnNull -> "jsonOrNoContent"
+                route.returnsNullable -> "jsonOrNull"
+                else -> "json"
+            },
             route.clientWireType!!,
             request
         )

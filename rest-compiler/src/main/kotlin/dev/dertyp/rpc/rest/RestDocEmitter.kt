@@ -92,7 +92,8 @@ class RestDocEmitter(
         out.line(
             "- **Response** is `JSON <type>` (a JSON body), `SSE <item type>` (Server-Sent Events, one JSON object " +
                 "per `data:` line), `FILE` (served on GET and HEAD with `Accept-Ranges: bytes` and " +
-                "`Content-Disposition: inline`), `BYTES` (a raw binary body) or `-` (an empty `200`)."
+                "`Content-Disposition: inline`), `BYTES` (a raw binary body) or `-` (an empty `200`). A JSON " +
+                "response marked `or 204` answers a null result with an empty `204` instead of `404`."
         )
         out.line(
             "- **Auth** is `public` (no token needed), `JWT` (an `Authorization: Bearer <token>` header or the " +
@@ -259,7 +260,7 @@ class RestDocEmitter(
 
             ResponseKind.JSON -> {
                 val rendered = returnType?.let { typeString(it) } ?: simpleNames(route.declaredReturnType.toString())
-                "JSON $rendered"
+                if (route.noContentOnNull) "JSON $rendered or 204" else "JSON $rendered"
             }
         }
     }

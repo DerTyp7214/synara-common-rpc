@@ -22,6 +22,7 @@ private const val REST_PATH = "$ANNOTATIONS.RestPath"
 private const val REST_EXCLUDE = "$ANNOTATIONS.RestExclude"
 private const val REST_PUBLIC = "$ANNOTATIONS.RestPublic"
 private const val REST_FILE_RESPONSE = "$ANNOTATIONS.RestFileResponse"
+private const val REST_NO_CONTENT_ON_NULL = "$ANNOTATIONS.RestNoContentOnNull"
 private const val RPC_DOC = "$ANNOTATIONS.RpcDoc"
 private const val RPC_PARAM_DOC = "$ANNOTATIONS.RpcParamDoc"
 
@@ -158,6 +159,11 @@ class RestDerivation(
             (annotation.argument("errors") as? List<Any?>)?.mapNotNull { it as? String }
         } ?: emptyList()
 
+        val noContentOnNull = function.hasAnnotation(REST_NO_CONTENT_ON_NULL)
+        if (noContentOnNull && (responseKind != ResponseKind.JSON || returnType?.isMarkedNullable != true)) {
+            logger.error("[rest-compiler] $ownerName.$functionName has @RestNoContentOnNull but no nullable JSON return type")
+        }
+
         val needsProbe = restParams.any { it.source != ParamSource.PATH && !it.nullable && it.hasDefault }
 
         return RestRoute(
@@ -182,6 +188,7 @@ class RestDerivation(
             needsProbe = needsProbe,
             multiBody = restParams.count { it.source == ParamSource.BODY } > 1,
             returnsNullable = returnType?.isMarkedNullable == true,
+            noContentOnNull = noContentOnNull,
             clientWireType = clientWireType,
             clientTransform = clientTransform
         )
