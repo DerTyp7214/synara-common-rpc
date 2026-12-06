@@ -2950,6 +2950,11 @@ pub struct QuizQuestion {
     #[serde(rename = "type")]
     pub r#type: QuizQuestionType,
     pub prompt: String,
+    pub variants: Vec<QuizQuestionVariant>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct QuizQuestionVariant {
     pub options: Vec<String>,
     #[serde(rename = "correctOption")]
     pub correct_option: i32,
@@ -2970,6 +2975,7 @@ pub struct QuizResult {
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct QuizAnswer {
+    pub variant: i32,
     pub option: i32,
     pub ms: i64,
     pub points: i32,

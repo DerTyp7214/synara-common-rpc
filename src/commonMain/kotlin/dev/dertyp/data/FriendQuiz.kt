@@ -213,7 +213,14 @@ data class QuizQuestion(
     val type: QuizQuestionType,
     @FieldDoc("The question text shown to the friends.")
     val prompt: String,
-    @FieldDoc("The answer options in the order the friends see them.")
+    @FieldDoc("The versions of the question. Each friend gets one of them, picked at random when the quiz starts.")
+    val variants: List<QuizQuestionVariant>,
+)
+
+@Serializable
+@ModelDoc("One version of a friend quiz question with its own answer options.")
+data class QuizQuestionVariant(
+    @FieldDoc("The answer options of this version. Friends may see them in a different order.")
     val options: List<String>,
     @FieldDoc("Index of the correct option.")
     val correctOption: Int,
@@ -222,7 +229,9 @@ data class QuizQuestion(
 @Serializable
 @ModelDoc("The answer of a friend to a single question.")
 data class QuizAnswer(
-    @FieldDoc("Index of the picked option, or -1 if the time ran out.")
+    @FieldDoc("Index of the question version the friend played.")
+    val variant: Int,
+    @FieldDoc("Index of the picked option in that version, or -1 if the time ran out.")
     val option: Int,
     @FieldDoc("Milliseconds the friend took to answer.")
     val ms: Long,
