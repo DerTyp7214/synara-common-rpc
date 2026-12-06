@@ -4,7 +4,9 @@ import dev.dertyp.data.CreateQuizRequest
 import dev.dertyp.data.QuizAvailability
 import dev.dertyp.data.QuizBuildProgress
 import dev.dertyp.data.QuizDetails
+import dev.dertyp.data.QuizEstimate
 import dev.dertyp.data.QuizLink
+import dev.dertyp.data.QuizQuestionType
 import dev.dertyp.data.QuizSummary
 import dev.dertyp.rpc.annotations.RestGet
 import dev.dertyp.rpc.annotations.RestPath
@@ -24,6 +26,19 @@ interface IFriendQuizService {
     @RestPath("availability")
     @RpcDoc("Tell whether the user can create a new quiz right now, together with the number of active quizzes and the limit.")
     suspend fun quizAvailability(): QuizAvailability
+
+    @RestGet
+    @RestPath("estimate")
+    @RpcDoc(
+        "Estimate the most questions and the largest download a quiz with these settings can have, without reading any listening. " +
+            "A built quiz can have fewer questions and be smaller when the period holds too little listening for some kinds of questions. " +
+            "An empty list of question kinds gives 0 questions and 0 bytes. An invalid clip length fails with an IllegalArgumentException.",
+        errors = ["IllegalArgumentException"]
+    )
+    suspend fun estimateQuiz(
+        @RpcParamDoc("The kinds of questions to include.") questionTypes: List<QuizQuestionType>,
+        @RpcParamDoc("Length of each audio clip in seconds, one of 8, 12 or 15.") clipSeconds: Int,
+    ): QuizEstimate
 
     @RpcDoc(
         "Build a new quiz and report the progress of each step. The last update has the step SAVED and carries the link to share. " +

@@ -173,6 +173,37 @@ data class QuizSummary(
     val topScore: Int?,
     @FieldDoc("Number of results the creator has not marked as seen.")
     val unseenCount: Int,
+    @FieldDoc("The name of the friend with the highest score, or null if nobody played yet. On a tie the earliest result wins.")
+    val topScorer: String? = null,
+    @FieldDoc("The names of the friends of the last 3 results, newest first.")
+    val recentPlayers: List<String> = emptyList(),
+    @FieldDoc("The newest result, or null if nobody played yet.")
+    val latestResult: QuizResultPreview? = null,
+    @FieldDoc("Size of the stored quiz with its clips and covers in bytes, or 0 once it was deleted after the quiz ended or expired.")
+    val bundleSize: Long = 0,
+)
+
+@Serializable
+@ModelDoc("A short view of a result a friend submitted.")
+data class QuizResultPreview(
+    @FieldDoc("The name the friend entered.")
+    val name: String,
+    @FieldDoc("Total points.")
+    val score: Int,
+    @FieldDoc("When the result was submitted (epoch milliseconds).")
+    val playedAt: Long,
+)
+
+@Serializable
+@ModelDoc(
+    "The most questions and the largest download a friend quiz with the given settings can have. " +
+        "A built quiz can be smaller because kinds of questions without enough listening are left out."
+)
+data class QuizEstimate(
+    @FieldDoc("The highest number of questions.")
+    val questionCount: Int,
+    @FieldDoc("The largest size of the quiz download in bytes, including the audio clips and covers.")
+    val bytes: Long,
 )
 
 @Serializable
