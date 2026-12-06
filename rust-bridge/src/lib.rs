@@ -551,6 +551,16 @@ pub struct IListeningStatsServiceGetStatsArgs {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct IListeningStatsServiceGetStatsForPeriodArgs {
+    pub period: StatsPeriod,
+    pub timezone: String,
+    #[serde(rename = "topLimit")]
+    pub top_limit: i32,
+    #[serde(rename = "topOrder")]
+    pub top_order: TopOrder,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct IListeningStatsServiceGetTopSongsArgs {
     pub range: StatsRange,
     pub timezone: String,
@@ -3051,7 +3061,7 @@ pub enum TopOrder {
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ListeningStats {
-    pub range: StatsRange,
+    pub range: Option<StatsRange>,
     pub timezone: String,
     #[serde(rename = "rangeStart")]
     pub range_start: i64,
@@ -3078,6 +3088,9 @@ pub struct ListeningStats {
     pub listen_clock: ListenClock,
     pub streaks: ListeningStreaks,
     pub discoveries: Discoveries,
+    pub period: Option<StatsPeriod>,
+    pub months: Option<Vec<MonthStats>>,
+    pub days: Option<Vec<DayStats>>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -3113,6 +3126,8 @@ pub struct TopSongEntry {
     pub recording_msid: Option<PlatformUUID>,
     #[serde(rename = "listenedMs")]
     pub listened_ms: i64,
+    #[serde(rename = "firstListenedAt")]
+    pub first_listened_at: Option<i64>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -3126,6 +3141,8 @@ pub struct TopArtistEntry {
     pub listen_count: i64,
     #[serde(rename = "listenedMs")]
     pub listened_ms: i64,
+    #[serde(rename = "firstListenedAt")]
+    pub first_listened_at: Option<i64>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -3139,6 +3156,10 @@ pub struct TopAlbumEntry {
     pub listen_count: i64,
     #[serde(rename = "listenedMs")]
     pub listened_ms: i64,
+    #[serde(rename = "artistName")]
+    pub artist_name: Option<String>,
+    #[serde(rename = "artistId")]
+    pub artist_id: Option<PlatformUUID>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -3147,6 +3168,8 @@ pub struct ListenClock {
     pub hour_of_day: Vec<i64>,
     #[serde(rename = "dayOfWeek")]
     pub day_of_week: Vec<i64>,
+    #[serde(rename = "weekHourGrid")]
+    pub week_hour_grid: Vec<Vec<i64>>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -3163,6 +3186,34 @@ pub struct ListeningStreaks {
 pub struct Discoveries {
     pub songs: Vec<TopSongEntry>,
     pub artists: Vec<TopArtistEntry>,
+    #[serde(rename = "discoveredArtistCount")]
+    pub discovered_artist_count: i32,
+    #[serde(rename = "discoveredSongCount")]
+    pub discovered_song_count: i32,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct StatsPeriod {
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct MonthStats {
+    pub month: i32,
+    #[serde(rename = "listenCount")]
+    pub listen_count: i64,
+    #[serde(rename = "listenedMs")]
+    pub listened_ms: i64,
+    #[serde(rename = "topArtist")]
+    pub top_artist: Option<TopArtistEntry>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct DayStats {
+    pub date: String,
+    #[serde(rename = "listenCount")]
+    pub listen_count: i64,
+    #[serde(rename = "listenedMs")]
+    pub listened_ms: i64,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -5157,6 +5208,7 @@ pub trait IListenBrainzService {
 
 pub trait IListeningStatsService {
     fn get_stats<'life0, 'async_trait>(&'life0 self, range: StatsRange, timezone: String, top_limit: i32, top_order: TopOrder) -> Pin<Box<dyn std::future::Future<Output = Result<ListeningStats, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+    fn get_stats_for_period<'life0, 'async_trait>(&'life0 self, period: StatsPeriod, timezone: String, top_limit: i32, top_order: TopOrder) -> Pin<Box<dyn std::future::Future<Output = Result<ListeningStats, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn get_top_songs<'life0, 'async_trait>(&'life0 self, range: StatsRange, timezone: String, limit: i32, order: TopOrder) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<UserSong>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn link_unmatched_track<'life0, 'async_trait>(&'life0 self, request: LinkUnmatchedTrackRequest) -> Pin<Box<dyn std::future::Future<Output = Result<LinkUnmatchedTrackResult, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn get_linked_listen_groups<'life0, 'async_trait>(&'life0 self, song_id: PlatformUUID) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<LinkedListenGroup>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
@@ -6466,6 +6518,12 @@ impl IListeningStatsService for RpcClient {
         Box::pin(async move {
             let args = IListeningStatsServiceGetStatsArgs { range, timezone, top_limit, top_order };
             self.call("IListeningStatsService", "getStats", &args).await
+        })
+    }
+    fn get_stats_for_period<'life0, 'async_trait>(&'life0 self, period: StatsPeriod, timezone: String, top_limit: i32, top_order: TopOrder) -> Pin<Box<dyn std::future::Future<Output = Result<ListeningStats, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            let args = IListeningStatsServiceGetStatsForPeriodArgs { period, timezone, top_limit, top_order };
+            self.call("IListeningStatsService", "getStatsForPeriod", &args).await
         })
     }
     fn get_top_songs<'life0, 'async_trait>(&'life0 self, range: StatsRange, timezone: String, limit: i32, order: TopOrder) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<UserSong>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {

@@ -5,12 +5,42 @@ package dev.dertyp.data
 import dev.dertyp.PlatformUUID
 import dev.dertyp.rpc.annotations.FieldDoc
 import dev.dertyp.rpc.annotations.ModelDoc
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseContextualSerialization
 
 @Serializable
 @ModelDoc("A time range for listening statistics. DAY, WEEK, MONTH and YEAR run from the period start to now. LAST_WEEK, LAST_MONTH and LAST_YEAR cover the previous completed period.")
 enum class StatsRange { DAY, WEEK, LAST_WEEK, MONTH, LAST_MONTH, YEAR, LAST_YEAR, ALL_TIME }
+
+@Serializable
+@ModelDoc("An explicit time period for listening statistics. Calendar periods follow the requested timezone.")
+sealed class StatsPeriod {
+    @Serializable
+    @SerialName("Calendar")
+    @ModelDoc("A calendar year, or a single month of it when month is set.")
+    data class Calendar(
+        @FieldDoc("The year, e.g. 2026.")
+        val year: Int,
+        @FieldDoc("The month from 1 (January) to 12 (December), or null for the whole year.")
+        val month: Int? = null,
+    ) : StatsPeriod()
+
+    @Serializable
+    @SerialName("Custom")
+    @ModelDoc("A custom window between two points in time. It may span at most 20 years.")
+    data class Custom(
+        @FieldDoc("Start of the window (epoch milliseconds, inclusive).")
+        val start: Long,
+        @FieldDoc("End of the window (epoch milliseconds, exclusive). Must be after start.")
+        val end: Long,
+    ) : StatsPeriod()
+
+    @Serializable
+    @SerialName("AllTime")
+    @ModelDoc("The full listen history up to now.")
+    data object AllTime : StatsPeriod()
+}
 
 @Serializable
 @ModelDoc("How top lists are ranked. LISTEN_COUNT ranks by deduplicated listen count. LISTENED_MS ranks by total milliseconds listened, which also surfaces entries whose plays were too short to count as listens.")
@@ -52,6 +82,8 @@ data class TopSongEntry(
     val recordingMsid: PlatformUUID? = null,
     @FieldDoc("Total milliseconds listened to this song in the range, including plays too short to count as a listen.")
     val listenedMs: Long = 0,
+    @FieldDoc("Time of the first counted listen of this song (epoch milliseconds). Set in discovery lists, null elsewhere.")
+    val firstListenedAt: Long? = null,
 )
 
 @Serializable
@@ -67,6 +99,8 @@ data class TopArtistEntry(
     val listenCount: Long,
     @FieldDoc("Total milliseconds listened to this artist in the range, including plays too short to count as a listen.")
     val listenedMs: Long = 0,
+    @FieldDoc("Time of the first counted listen of this artist (epoch milliseconds). Set in discovery lists, null elsewhere.")
+    val firstListenedAt: Long? = null,
 )
 
 @Serializable
@@ -82,6 +116,10 @@ data class TopAlbumEntry(
     val listenCount: Long,
     @FieldDoc("Total milliseconds listened to this album in the range, including plays too short to count as a listen.")
     val listenedMs: Long = 0,
+    @FieldDoc("The album artist name, or null if unknown.")
+    val artistName: String? = null,
+    @FieldDoc("The primary library artist of the album, or null for albums not matched to the library.")
+    val artistId: PlatformUUID? = null,
 )
 
 @Serializable
@@ -91,6 +129,8 @@ data class ListenClock(
     val hourOfDay: List<Long>,
     @FieldDoc("Listen counts per day of week. 7 entries, index 0 = Monday.")
     val dayOfWeek: List<Long>,
+    @FieldDoc("Listen counts per day of week and hour of day. 7 lists of 24 entries, the outer index 0 = Monday, the inner index 0 = 00:00-00:59.")
+    val weekHourGrid: List<List<Long>> = emptyList(),
 )
 
 @Serializable
@@ -111,6 +151,34 @@ data class Discoveries(
     val songs: List<TopSongEntry>,
     @FieldDoc("Artists first listened to within the range, ranked by the requested top order.")
     val artists: List<TopArtistEntry>,
+    @FieldDoc("Total number of artists first listened to within the range, independent of the list limit.")
+    val discoveredArtistCount: Int = 0,
+    @FieldDoc("Total number of songs first listened to within the range, independent of the list limit.")
+    val discoveredSongCount: Int = 0,
+)
+
+@Serializable
+@ModelDoc("Listening totals for one month of a calendar year.")
+data class MonthStats(
+    @FieldDoc("The month from 1 (January) to 12 (December).")
+    val month: Int,
+    @FieldDoc("Deduplicated listen count in the month.")
+    val listenCount: Long,
+    @FieldDoc("Total milliseconds listened in the month, including plays too short to count as a listen.")
+    val listenedMs: Long,
+    @FieldDoc("The most listened artist of the month, ranked by the requested top order, or null if the month has no listens.")
+    val topArtist: TopArtistEntry?,
+)
+
+@Serializable
+@ModelDoc("Listening totals for one day in the requested timezone.")
+data class DayStats(
+    @FieldDoc("The local date in ISO format (yyyy-MM-dd).")
+    val date: String,
+    @FieldDoc("Deduplicated listen count on the day.")
+    val listenCount: Long,
+    @FieldDoc("Total milliseconds listened on the day, including plays too short to count as a listen.")
+    val listenedMs: Long,
 )
 
 @Serializable
@@ -174,19 +242,19 @@ data class LinkedListenGroup(
 @Serializable
 @ModelDoc("Listening statistics for a time range over the user's unified listen history, deduplicated across local scrobbles and ListenBrainz imports.")
 data class ListeningStats(
-    @FieldDoc("The requested time range.")
-    val range: StatsRange,
+    @FieldDoc("The requested time range, or null when the statistics were requested for an explicit period.")
+    val range: StatsRange?,
     @FieldDoc("The timezone used for range boundaries.")
     val timezone: String,
-    @FieldDoc("Start of the range (epoch milliseconds, inclusive). 0 for ALL_TIME.")
+    @FieldDoc("Start of the range (epoch milliseconds, inclusive). 0 for ALL_TIME and the AllTime period.")
     val rangeStart: Long,
-    @FieldDoc("End of the range (epoch milliseconds, exclusive). Now for open-ended ranges, the period end for LAST_WEEK, LAST_MONTH and LAST_YEAR.")
+    @FieldDoc("End of the range (epoch milliseconds, exclusive). Now for open-ended ranges and the AllTime period, the period end for LAST_WEEK, LAST_MONTH, LAST_YEAR and the Calendar and Custom periods.")
     val rangeEnd: Long,
     @FieldDoc("Deduplicated listen count in the range. A play only counts when at least half of the song or at least 3 minutes were played. Plays without a known played duration always count.")
     val listenCount: Long,
     @FieldDoc("Total milliseconds listened in the range, including plays too short to count as a listen. Plays without a known played duration count the whole song duration.")
     val listenedMs: Long = 0,
-    @FieldDoc("Comparison against the previous equivalent range, or null for ALL_TIME.")
+    @FieldDoc("Comparison against the previous equivalent range, or null for ALL_TIME and the AllTime period. The previous range of a Calendar period is the previous month or year, the previous range of a Custom period is a window of the same length directly before it.")
     val comparison: RangeComparison?,
     @FieldDoc("Distinct songs listened to in the range.")
     val uniqueSongs: Int,
@@ -206,4 +274,10 @@ data class ListeningStats(
     val streaks: ListeningStreaks,
     @FieldDoc("Songs and artists first listened to within the range.")
     val discoveries: Discoveries,
+    @FieldDoc("The requested period, or null when the statistics were requested for a named range.")
+    val period: StatsPeriod? = null,
+    @FieldDoc("Totals for each month of the year. 12 entries, only set for a calendar year period.")
+    val months: List<MonthStats>? = null,
+    @FieldDoc("Totals for each local day of the range including days without listens, in chronological order. Set for ranges of at most 366 days, null for longer ranges and the full history.")
+    val days: List<DayStats>? = null,
 )

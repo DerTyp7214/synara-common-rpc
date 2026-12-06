@@ -6,6 +6,7 @@ import dev.dertyp.data.LinkUnmatchedTrackResult
 import dev.dertyp.data.LinkedListenGroup
 import dev.dertyp.data.LinkedListenGroupKey
 import dev.dertyp.data.ListeningStats
+import dev.dertyp.data.StatsPeriod
 import dev.dertyp.data.StatsRange
 import dev.dertyp.data.TopOrder
 import dev.dertyp.data.UserSong
@@ -25,6 +26,15 @@ interface IListeningStatsService {
         @RpcParamDoc("IANA timezone for range boundaries, e.g. Europe/Berlin. Invalid or blank falls back to UTC.") timezone: String,
         @RpcParamDoc("Maximum entries per top list. Clamped to 1..100.") topLimit: Int,
         @RpcParamDoc("Metric used to rank the top and discovery lists.") topOrder: TopOrder = TopOrder.LISTEN_COUNT,
+    ): ListeningStats
+
+    @RestGet
+    @RpcDoc("Compute the same statistics as getStats for an explicit period: a calendar month or year, a custom window or the full history. Calendar years also return a monthly breakdown. Periods of at most 366 days also return daily totals.")
+    suspend fun getStatsForPeriod(
+        @RpcParamDoc("The period to aggregate. Months must be 1..12, a custom window must end after it starts and span at most 20 years.") period: StatsPeriod,
+        @RpcParamDoc("IANA timezone for period boundaries and daily totals, e.g. Europe/Berlin. Invalid or blank falls back to UTC.") timezone: String,
+        @RpcParamDoc("Maximum entries per top list. Clamped to 1..100.") topLimit: Int,
+        @RpcParamDoc("Metric used to rank the top and discovery lists and the monthly top artists.") topOrder: TopOrder = TopOrder.LISTEN_COUNT,
     ): ListeningStats
 
     @RestGet

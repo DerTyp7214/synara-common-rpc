@@ -4,6 +4,7 @@ import dev.dertyp.PlatformUUID
 import dev.dertyp.data.Album
 import dev.dertyp.data.AudioInfo
 import dev.dertyp.data.Song
+import dev.dertyp.data.StatsPeriod
 import dev.dertyp.data.TitleTag
 import dev.dertyp.data.TitleTagKind
 import dev.dertyp.platformUUIDFromString
@@ -64,6 +65,23 @@ class SerializationTest {
         assertFalse("atmosPath" in keys)
         assertFalse("atmosVariantPath" in keys)
         assertEquals(song.copy(atmosVariantPath = null), AppJson.decodeFromString(Song.serializer(), json))
+    }
+
+    @Test
+    fun testStatsPeriodRoundTrip() {
+        val periods = listOf(StatsPeriod.Calendar(2026, 8), StatsPeriod.Calendar(2024), StatsPeriod.Custom(1_000, 2_000), StatsPeriod.AllTime)
+
+        for (period in periods) {
+            val json = AppJson.encodeToString(StatsPeriod.serializer(), period)
+            assertEquals(period, AppJson.decodeFromString(StatsPeriod.serializer(), json))
+            val cbor = AppCbor.encodeToHexString(StatsPeriod.serializer(), period)
+            assertEquals(period, AppCbor.decodeFromHexString(StatsPeriod.serializer(), cbor))
+        }
+        assertEquals(
+            StatsPeriod.Calendar(2026, 8),
+            AppJson.decodeFromString(StatsPeriod.serializer(), """{"type":"Calendar","year":2026,"month":8}"""),
+        )
+        assertEquals(StatsPeriod.AllTime, AppJson.decodeFromString(StatsPeriod.serializer(), """{"type":"AllTime"}"""))
     }
 
     @Test
