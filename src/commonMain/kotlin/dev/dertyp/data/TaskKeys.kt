@@ -43,4 +43,5 @@ object TaskKeys {
     const val AUDIO_TIMELINE_BACKFILL = "audio-timeline-backfill"
     const val PODCAST_REFRESH = "podcast-refresh"
     const val PODCAST_IMPORT = "podcast-import"
+    const val QUIZ_EXPIRY = "quiz-expiry"
 }

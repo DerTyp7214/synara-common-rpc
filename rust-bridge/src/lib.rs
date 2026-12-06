@@ -2777,6 +2777,174 @@ pub struct FavSync {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct QuizAvailability {
+    pub status: QuizAvailabilityStatus,
+    #[serde(rename = "activeCount")]
+    pub active_count: i32,
+    #[serde(rename = "maxActive")]
+    pub max_active: i32,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub enum QuizAvailabilityStatus {
+    #[serde(rename = "AVAILABLE")]
+    Available,
+    #[serde(rename = "DISABLED")]
+    Disabled,
+    #[serde(rename = "NO_PROXY")]
+    NoProxy,
+    #[serde(rename = "PROXY_NOT_TLS")]
+    ProxyNotTls,
+    #[serde(rename = "LIMIT_REACHED")]
+    LimitReached,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct CreateQuizRequest {
+    pub title: String,
+    #[serde(rename = "displayName")]
+    pub display_name: String,
+    pub period: StatsPeriod,
+    pub timezone: String,
+    #[serde(rename = "questionTypes")]
+    pub question_types: Vec<QuizQuestionType>,
+    #[serde(rename = "clipSeconds")]
+    pub clip_seconds: i32,
+    #[serde(rename = "expiryDays")]
+    pub expiry_days: i32,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct StatsPeriod {
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub enum QuizQuestionType {
+    #[serde(rename = "TOP_ARTIST")]
+    TopArtist,
+    #[serde(rename = "SONG_OF_PERIOD")]
+    SongOfPeriod,
+    #[serde(rename = "NAME_THAT_SONG")]
+    NameThatSong,
+    #[serde(rename = "PLAYED_MORE")]
+    PlayedMore,
+    #[serde(rename = "LISTEN_TIME_OF_DAY")]
+    ListenTimeOfDay,
+    #[serde(rename = "BIGGEST_DISCOVERY")]
+    BiggestDiscovery,
+    #[serde(rename = "MINUTES_LISTENED")]
+    MinutesListened,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct QuizBuildProgress {
+    pub step: QuizBuildStep,
+    pub current: i32,
+    pub total: i32,
+    pub link: Option<QuizLink>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub enum QuizBuildStep {
+    #[serde(rename = "PICKING_QUESTIONS")]
+    PickingQuestions,
+    #[serde(rename = "CUTTING_CLIPS")]
+    CuttingClips,
+    #[serde(rename = "ENCRYPTING")]
+    Encrypting,
+    #[serde(rename = "SAVED")]
+    Saved,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct QuizLink {
+    pub url: String,
+    #[serde(rename = "proxyHost")]
+    pub proxy_host: String,
+    #[serde(rename = "proxyPort")]
+    pub proxy_port: i32,
+    pub tls: bool,
+    #[serde(rename = "instanceId")]
+    pub instance_id: String,
+    #[serde(rename = "quizId")]
+    pub quiz_id: String,
+    pub key: String,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct QuizSummary {
+    pub id: String,
+    pub title: String,
+    #[serde(rename = "displayName")]
+    pub display_name: String,
+    #[serde(rename = "createdAt")]
+    pub created_at: i64,
+    #[serde(rename = "expiresAt")]
+    pub expires_at: i64,
+    #[serde(rename = "endedAt")]
+    pub ended_at: Option<i64>,
+    pub status: QuizStatus,
+    #[serde(rename = "questionCount")]
+    pub question_count: i32,
+    #[serde(rename = "clipSeconds")]
+    pub clip_seconds: i32,
+    #[serde(rename = "playedCount")]
+    pub played_count: i32,
+    #[serde(rename = "topScore")]
+    pub top_score: Option<i32>,
+    #[serde(rename = "unseenCount")]
+    pub unseen_count: i32,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub enum QuizStatus {
+    #[serde(rename = "ACTIVE")]
+    Active,
+    #[serde(rename = "ENDED")]
+    Ended,
+    #[serde(rename = "EXPIRED")]
+    Expired,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct QuizDetails {
+    pub summary: QuizSummary,
+    pub period: StatsPeriod,
+    pub questions: Vec<QuizQuestion>,
+    pub results: Vec<QuizResult>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct QuizQuestion {
+    #[serde(rename = "type")]
+    pub r#type: QuizQuestionType,
+    pub prompt: String,
+    pub options: Vec<String>,
+    #[serde(rename = "correctOption")]
+    pub correct_option: i32,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct QuizResult {
+    pub id: PlatformUUID,
+    pub name: String,
+    pub score: i32,
+    #[serde(rename = "rightCount")]
+    pub right_count: i32,
+    #[serde(rename = "playedAt")]
+    pub played_at: i64,
+    pub seen: bool,
+    pub answers: Vec<QuizAnswer>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct QuizAnswer {
+    pub option: i32,
+    pub ms: i64,
+    pub points: i32,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct HandshakeResponse {
     pub secure: bool,
     #[serde(rename = "sslSupported")]
@@ -3190,10 +3358,6 @@ pub struct Discoveries {
     pub discovered_artist_count: i32,
     #[serde(rename = "discoveredSongCount")]
     pub discovered_song_count: i32,
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct StatsPeriod {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -5160,6 +5324,17 @@ pub trait IFavSyncService {
     fn insert_fav_sync<'life0, 'async_trait>(&'life0 self, service: SyncServiceType, synced_at: PlatformDate) -> Pin<Box<dyn std::future::Future<Output = Result<i32, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
 }
 
+pub trait IFriendQuizService {
+    fn quiz_availability<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<QuizAvailability, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+    fn create_quiz(&self, request: CreateQuizRequest) -> RpcStream<QuizBuildProgress>;
+    fn list_quizzes<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<QuizSummary>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+    fn get_quiz_link<'life0, 'async_trait>(&'life0 self, quiz_id: String) -> Pin<Box<dyn std::future::Future<Output = Result<Option<QuizLink>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+    fn get_quiz<'life0, 'async_trait>(&'life0 self, quiz_id: String) -> Pin<Box<dyn std::future::Future<Output = Result<Option<QuizDetails>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+    fn mark_results_seen<'life0, 'async_trait>(&'life0 self, quiz_id: String) -> Pin<Box<dyn std::future::Future<Output = Result<bool, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+    fn end_quiz<'life0, 'async_trait>(&'life0 self, quiz_id: String) -> Pin<Box<dyn std::future::Future<Output = Result<bool, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+    fn delete_quiz<'life0, 'async_trait>(&'life0 self, quiz_id: String) -> Pin<Box<dyn std::future::Future<Output = Result<bool, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+}
+
 pub trait IHandshakeService {
     fn handshake<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<HandshakeResponse, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
 }
@@ -6345,6 +6520,46 @@ impl IFavSyncService for RpcClient {
         Box::pin(async move {
             let args = IFavSyncServiceInsertFavSyncArgs { service, synced_at };
             self.call("IFavSyncService", "insertFavSync", &args).await
+        })
+    }
+}
+impl IFriendQuizService for RpcClient {
+    fn quiz_availability<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<QuizAvailability, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            self.call("IFriendQuizService", "quizAvailability", &()).await
+        })
+    }
+    fn create_quiz(&self, request: CreateQuizRequest) -> RpcStream<QuizBuildProgress> {
+        self.subscribe("IFriendQuizService", "createQuiz", &request)
+    }
+    fn list_quizzes<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<QuizSummary>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            self.call("IFriendQuizService", "listQuizzes", &()).await
+        })
+    }
+    fn get_quiz_link<'life0, 'async_trait>(&'life0 self, quiz_id: String) -> Pin<Box<dyn std::future::Future<Output = Result<Option<QuizLink>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            self.call("IFriendQuizService", "getQuizLink", &quiz_id).await
+        })
+    }
+    fn get_quiz<'life0, 'async_trait>(&'life0 self, quiz_id: String) -> Pin<Box<dyn std::future::Future<Output = Result<Option<QuizDetails>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            self.call("IFriendQuizService", "getQuiz", &quiz_id).await
+        })
+    }
+    fn mark_results_seen<'life0, 'async_trait>(&'life0 self, quiz_id: String) -> Pin<Box<dyn std::future::Future<Output = Result<bool, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            self.call("IFriendQuizService", "markResultsSeen", &quiz_id).await
+        })
+    }
+    fn end_quiz<'life0, 'async_trait>(&'life0 self, quiz_id: String) -> Pin<Box<dyn std::future::Future<Output = Result<bool, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            self.call("IFriendQuizService", "endQuiz", &quiz_id).await
+        })
+    }
+    fn delete_quiz<'life0, 'async_trait>(&'life0 self, quiz_id: String) -> Pin<Box<dyn std::future::Future<Output = Result<bool, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            self.call("IFriendQuizService", "deleteQuiz", &quiz_id).await
         })
     }
 }
