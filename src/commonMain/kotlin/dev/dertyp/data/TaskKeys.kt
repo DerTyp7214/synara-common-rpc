@@ -44,4 +44,5 @@ object TaskKeys {
     const val PODCAST_REFRESH = "podcast-refresh"
     const val PODCAST_IMPORT = "podcast-import"
     const val QUIZ_EXPIRY = "quiz-expiry"
+    const val SYNARA_ID_BACKFILL = "synara-id-backfill"
 }
