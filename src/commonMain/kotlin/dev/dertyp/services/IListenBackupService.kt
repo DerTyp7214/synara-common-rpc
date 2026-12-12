@@ -1,7 +1,10 @@
 package dev.dertyp.services
 
+import dev.dertyp.PlatformUUID
 import dev.dertyp.data.ListenBackupConfig
 import dev.dertyp.data.ListenBackupConnectionTest
+import dev.dertyp.data.ListenBackupRemoteServer
+import dev.dertyp.data.ListenBackupRestoreResult
 import dev.dertyp.data.ListenBackupState
 import dev.dertyp.data.RequiresAdmin
 import dev.dertyp.rpc.annotations.RestGet
@@ -52,4 +55,27 @@ interface IListenBackupService {
     @RestPost
     @RpcDoc("Reset the sync cursor so the next run re-pushes every local listen.", errors = ["SecurityException"])
     suspend fun resetCursor(): ListenBackupState
+
+    @RequiresAdmin
+    @RestGet
+    @RpcDoc(
+        "List the servers whose listens the configured receiver holds.",
+        errors = ["SecurityException", "IllegalStateException"]
+    )
+    suspend fun listRemoteServers(): List<ListenBackupRemoteServer>
+
+    @RequiresAdmin
+    @RestPost
+    @RpcDoc(
+        "Restore listens from the receiver into this server. Listens whose id already exists are left unchanged.",
+        errors = ["SecurityException", "IllegalArgumentException", "IllegalStateException"]
+    )
+    suspend fun restore(
+        @RpcParamDoc("Server id whose listens are restored. Null restores the listens of this server.")
+        sourceServerId: PlatformUUID? = null,
+        @RpcParamDoc("User that receives listens of users that do not exist on this server. Null skips those listens.")
+        unknownUserTarget: PlatformUUID? = null,
+        @RpcParamDoc("Whether this server takes over the source server id for later backups.")
+        adoptServerId: Boolean = false,
+    ): ListenBackupRestoreResult
 }

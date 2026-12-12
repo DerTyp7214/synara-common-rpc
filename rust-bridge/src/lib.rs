@@ -543,6 +543,16 @@ pub struct IImageServiceGenerateMosaicImageArgs {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct IListenBackupServiceRestoreArgs {
+    #[serde(rename = "sourceServerId")]
+    pub source_server_id: Option<PlatformUUID>,
+    #[serde(rename = "unknownUserTarget")]
+    pub unknown_user_target: Option<PlatformUUID>,
+    #[serde(rename = "adoptServerId")]
+    pub adopt_server_id: bool,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct IListenBrainzServiceLinkArgs {
     pub username: String,
     pub token: Option<String>,
@@ -2299,6 +2309,12 @@ pub struct BackupInfo {
     pub name: String,
     pub size: i64,
     pub date: i64,
+    #[serde(rename = "serverVersion")]
+    pub server_version: Option<String>,
+    #[serde(rename = "commitHash")]
+    pub commit_hash: Option<String>,
+    #[serde(rename = "buildTime")]
+    pub build_time: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -3215,6 +3231,34 @@ pub struct ListenBackupConnectionTest {
     pub message: Option<String>,
     #[serde(rename = "remoteListenCount")]
     pub remote_listen_count: Option<i64>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct ListenBackupRemoteServer {
+    #[serde(rename = "serverId")]
+    pub server_id: PlatformUUID,
+    #[serde(rename = "listenCount")]
+    pub listen_count: i64,
+    #[serde(rename = "lastReceivedAt")]
+    pub last_received_at: Option<i64>,
+    #[serde(rename = "isThisServer")]
+    pub is_this_server: bool,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct ListenBackupRestoreResult {
+    #[serde(rename = "sourceServerId")]
+    pub source_server_id: PlatformUUID,
+    pub fetched: i32,
+    pub inserted: i32,
+    #[serde(rename = "alreadyPresent")]
+    pub already_present: i32,
+    pub reassigned: i32,
+    #[serde(rename = "skippedUnknownUser")]
+    pub skipped_unknown_user: i32,
+    #[serde(rename = "withoutSong")]
+    pub without_song: i32,
+    pub adopted: bool,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -5409,6 +5453,8 @@ pub trait IListenBackupService {
     fn test_connection<'life0, 'async_trait>(&'life0 self, config: Option<ListenBackupConfig>) -> Pin<Box<dyn std::future::Future<Output = Result<ListenBackupConnectionTest, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn sync_now<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<ListenBackupState, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn reset_cursor<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<ListenBackupState, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+    fn list_remote_servers<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<ListenBackupRemoteServer>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+    fn restore<'life0, 'async_trait>(&'life0 self, source_server_id: Option<PlatformUUID>, unknown_user_target: Option<PlatformUUID>, adopt_server_id: bool) -> Pin<Box<dyn std::future::Future<Output = Result<ListenBackupRestoreResult, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
 }
 
 pub trait IListenBrainzService {
@@ -6741,6 +6787,17 @@ impl IListenBackupService for RpcClient {
     fn reset_cursor<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<ListenBackupState, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
         Box::pin(async move {
             self.call("IListenBackupService", "resetCursor", &()).await
+        })
+    }
+    fn list_remote_servers<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<ListenBackupRemoteServer>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            self.call("IListenBackupService", "listRemoteServers", &()).await
+        })
+    }
+    fn restore<'life0, 'async_trait>(&'life0 self, source_server_id: Option<PlatformUUID>, unknown_user_target: Option<PlatformUUID>, adopt_server_id: bool) -> Pin<Box<dyn std::future::Future<Output = Result<ListenBackupRestoreResult, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            let args = IListenBackupServiceRestoreArgs { source_server_id, unknown_user_target, adopt_server_id };
+            self.call("IListenBackupService", "restore", &args).await
         })
     }
 }

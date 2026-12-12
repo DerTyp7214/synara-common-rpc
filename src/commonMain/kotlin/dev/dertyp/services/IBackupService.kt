@@ -18,7 +18,13 @@ data class BackupInfo(
     @FieldDoc("Size of the backup in bytes.")
     val size: Long,
     @FieldDoc("Creation date as a Unix timestamp.")
-    val date: Long
+    val date: Long,
+    @FieldDoc("Version of the server build that created the backup. Null when the backup does not record it.")
+    val serverVersion: String? = null,
+    @FieldDoc("Git commit hash of the server build that created the backup. Null when the backup does not record it.")
+    val commitHash: String? = null,
+    @FieldDoc("Build time of the server build that created the backup. Null when the backup does not record it.")
+    val buildTime: String? = null,
 )
 
 @Serializable

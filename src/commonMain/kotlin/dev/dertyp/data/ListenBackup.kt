@@ -52,3 +52,37 @@ data class ListenBackupConnectionTest(
     @FieldDoc("Number of listens the receiver holds for this server, when available.")
     val remoteListenCount: Long? = null,
 )
+
+@Serializable
+@ModelDoc("A server whose listens a listen-backup receiver holds.")
+data class ListenBackupRemoteServer(
+    @FieldDoc("Identifier of the server as known to the receiver.")
+    val serverId: PlatformUUID,
+    @FieldDoc("Number of listens the receiver holds for this server.")
+    val listenCount: Long,
+    @FieldDoc("Unix millis of the last upload from this server, or null if unknown.")
+    val lastReceivedAt: Long?,
+    @FieldDoc("Whether this entry is the server answering the request.")
+    val isThisServer: Boolean,
+)
+
+@Serializable
+@ModelDoc("Outcome of restoring listens from a listen-backup receiver.")
+data class ListenBackupRestoreResult(
+    @FieldDoc("Server id whose listens were restored.")
+    val sourceServerId: PlatformUUID,
+    @FieldDoc("Number of listens read from the receiver.")
+    val fetched: Int,
+    @FieldDoc("Number of listens added to this server.")
+    val inserted: Int,
+    @FieldDoc("Number of listens skipped because a listen with the same id already exists.")
+    val alreadyPresent: Int,
+    @FieldDoc("Number of added listens that were assigned to the target user because their user does not exist.")
+    val reassigned: Int,
+    @FieldDoc("Number of listens skipped because their user does not exist and no target user was given.")
+    val skippedUnknownUser: Int,
+    @FieldDoc("Number of added listens that are not linked to a song in the library.")
+    val withoutSong: Int,
+    @FieldDoc("Whether this server took over the source server id.")
+    val adopted: Boolean,
+)
