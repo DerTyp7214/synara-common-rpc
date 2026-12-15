@@ -36,7 +36,7 @@ data class ScheduledTaskLog(
     val message: String?,
     @FieldDoc("Key-value pairs containing task-specific details.")
     val details: Map<String, String>?,
-    @FieldDoc("Progress of the task as a fraction (0.0 to 1.0).")
+    @FieldDoc("Progress of the task as a percentage from 0 to 100.")
     val progress: Double = 0.0,
     @FieldDoc("Collection of log lines produced by the task.")
     val logs: List<String> = emptyList(),

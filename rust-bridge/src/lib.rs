@@ -4478,6 +4478,42 @@ pub struct TriggerDefinition {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct TaskOverview {
+    pub key: Option<String>,
+    pub id: Option<PlatformUUID>,
+    pub name: String,
+    pub kind: TaskKind,
+    pub enabled: bool,
+    pub trigger: Option<TriggerDefinition>,
+    #[serde(rename = "dependsOn")]
+    pub depends_on: Option<String>,
+    #[serde(rename = "nextRunAt")]
+    pub next_run_at: Option<i64>,
+    #[serde(rename = "estimatedNextRunAt")]
+    pub estimated_next_run_at: Option<i64>,
+    pub running: Option<ScheduledTaskLog>,
+    #[serde(rename = "recentRuns")]
+    pub recent_runs: Vec<TaskRunSummary>,
+    pub health: Option<TaskHealthCheck>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub enum TaskKind {
+    #[serde(rename = "CRON")]
+    Cron,
+    #[serde(rename = "INTERVAL")]
+    Interval,
+    #[serde(rename = "AFTER_TASK")]
+    AfterTask,
+    #[serde(rename = "MANUAL")]
+    Manual,
+    #[serde(rename = "ONE_OFF")]
+    OneOff,
+    #[serde(rename = "EVENT")]
+    Event,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ScheduledTaskLog {
     pub id: PlatformUUID,
     #[serde(rename = "taskName")]
@@ -4506,10 +4542,24 @@ pub enum TaskStatus {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct AdminHealthReport {
+pub struct TaskRunSummary {
+    pub status: TaskStatus,
+    #[serde(rename = "startTime")]
+    pub start_time: i64,
+    #[serde(rename = "endTime")]
+    pub end_time: i64,
+    pub message: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct TaskHealthCheck {
+    pub key: String,
     pub status: HealthStatus,
-    pub backups: BackupHealth,
-    pub tasks: Vec<TaskHealthCheck>,
+    #[serde(rename = "lastRunAt")]
+    pub last_run_at: Option<i64>,
+    #[serde(rename = "lastSuccessAt")]
+    pub last_success_at: Option<i64>,
+    pub message: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
@@ -4523,6 +4573,13 @@ pub enum HealthStatus {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct AdminHealthReport {
+    pub status: HealthStatus,
+    pub backups: BackupHealth,
+    pub tasks: Vec<TaskHealthCheck>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct BackupHealth {
     pub database: HealthCheck,
     #[serde(rename = "userPlaylists")]
@@ -4532,17 +4589,6 @@ pub struct BackupHealth {
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct HealthCheck {
-    pub status: HealthStatus,
-    #[serde(rename = "lastRunAt")]
-    pub last_run_at: Option<i64>,
-    #[serde(rename = "lastSuccessAt")]
-    pub last_success_at: Option<i64>,
-    pub message: Option<String>,
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct TaskHealthCheck {
-    pub key: String,
     pub status: HealthStatus,
     #[serde(rename = "lastRunAt")]
     pub last_run_at: Option<i64>,
@@ -5654,6 +5700,9 @@ pub trait IScheduledTaskConfigurationService {
     fn update_configuration<'life0, 'async_trait>(&'life0 self, configuration: TaskConfiguration) -> Pin<Box<dyn std::future::Future<Output = Result<(), String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn observe_configurations(&self, ) -> RpcStream<Vec<TaskConfiguration>>;
     fn trigger_task<'life0, 'async_trait>(&'life0 self, key: String) -> Pin<Box<dyn std::future::Future<Output = Result<bool, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+    fn get_task_overview<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<TaskOverview>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+    fn observe_task_overview(&self, ) -> RpcStream<Vec<TaskOverview>>;
+    fn cancel_task<'life0, 'async_trait>(&'life0 self, key: String) -> Pin<Box<dyn std::future::Future<Output = Result<bool, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
 }
 
 pub trait IScheduledTaskLogService {
@@ -7570,6 +7619,19 @@ impl IScheduledTaskConfigurationService for RpcClient {
     fn trigger_task<'life0, 'async_trait>(&'life0 self, key: String) -> Pin<Box<dyn std::future::Future<Output = Result<bool, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
         Box::pin(async move {
             self.call("IScheduledTaskConfigurationService", "triggerTask", &key).await
+        })
+    }
+    fn get_task_overview<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<TaskOverview>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            self.call("IScheduledTaskConfigurationService", "getTaskOverview", &()).await
+        })
+    }
+    fn observe_task_overview(&self, ) -> RpcStream<Vec<TaskOverview>> {
+        self.subscribe("IScheduledTaskConfigurationService", "observeTaskOverview", &())
+    }
+    fn cancel_task<'life0, 'async_trait>(&'life0 self, key: String) -> Pin<Box<dyn std::future::Future<Output = Result<bool, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            self.call("IScheduledTaskConfigurationService", "cancelTask", &key).await
         })
     }
 }
