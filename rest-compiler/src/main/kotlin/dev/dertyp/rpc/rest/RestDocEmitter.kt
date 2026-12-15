@@ -97,7 +97,9 @@ class RestDocEmitter(
         )
         out.line(
             "- **Auth** is `public` (no token needed), `JWT` (an `Authorization: Bearer <token>` header or the " +
-                "`synara-auth` cookie), `JWT + Admin` or `JWT + <CAPABILITY>` for a required user capability."
+                "`synara-auth` cookie), `JWT + Admin` or `JWT + <CAPABILITY>` for a required user capability. " +
+                "On the services listed by `IApiKeyService.listApiPermissions` an API key with a matching `api:` " +
+                "grant can take the place of the JWT."
         )
         if (publicPrefixes.isNotEmpty()) {
             out.line(

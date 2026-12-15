@@ -1865,6 +1865,42 @@ pub struct ApiKeyScopeInfo {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct ApiServicePermissions {
+    pub service: String,
+    #[serde(rename = "serviceScope")]
+    pub service_scope: String,
+    #[serde(rename = "readScope")]
+    pub read_scope: Option<String>,
+    pub methods: Vec<ApiMethodPermission>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct ApiMethodPermission {
+    pub scope: String,
+    pub function: String,
+    #[serde(rename = "httpMethod")]
+    pub http_method: String,
+    pub path: String,
+    #[serde(rename = "requiresAdmin")]
+    pub requires_admin: bool,
+    #[serde(rename = "requiredCapability")]
+    pub required_capability: Option<UserCapability>,
+    pub grantable: bool,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub enum UserCapability {
+    #[serde(rename = "IMPORT")]
+    Import,
+    #[serde(rename = "EDIT")]
+    Edit,
+    #[serde(rename = "DELETE")]
+    Delete,
+    #[serde(rename = "PODCAST_EDIT")]
+    PodcastEdit,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ApiKeyInfo {
     pub id: PlatformUUID,
     pub label: String,
@@ -3721,18 +3757,6 @@ pub struct User {
     pub blur_hash: Option<String>,
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
-pub enum UserCapability {
-    #[serde(rename = "IMPORT")]
-    Import,
-    #[serde(rename = "EDIT")]
-    Edit,
-    #[serde(rename = "DELETE")]
-    Delete,
-    #[serde(rename = "PODCAST_EDIT")]
-    PodcastEdit,
-}
-
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct UserPasswordHash {
     pub id: PlatformUUID,
@@ -5314,6 +5338,7 @@ pub trait IApiKeyService {
     fn create_api_key<'life0, 'async_trait>(&'life0 self, label: String, scopes: Vec<String>) -> Pin<Box<dyn std::future::Future<Output = Result<String, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn get_api_key_string<'life0, 'async_trait>(&'life0 self, id: PlatformUUID) -> Pin<Box<dyn std::future::Future<Output = Result<Option<String>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn list_available_scopes<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<ApiKeyScopeInfo>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+    fn list_api_permissions<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<ApiServicePermissions>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn list_api_keys<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<ApiKeyInfo>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn revoke_api_key<'life0, 'async_trait>(&'life0 self, id: PlatformUUID) -> Pin<Box<dyn std::future::Future<Output = Result<bool, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
 }
@@ -6158,6 +6183,11 @@ impl IApiKeyService for RpcClient {
     fn list_available_scopes<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<ApiKeyScopeInfo>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
         Box::pin(async move {
             self.call("IApiKeyService", "listAvailableScopes", &()).await
+        })
+    }
+    fn list_api_permissions<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<ApiServicePermissions>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            self.call("IApiKeyService", "listApiPermissions", &()).await
         })
     }
     fn list_api_keys<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<ApiKeyInfo>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {

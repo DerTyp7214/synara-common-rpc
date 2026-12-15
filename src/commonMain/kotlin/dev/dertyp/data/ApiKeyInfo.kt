@@ -39,3 +39,35 @@ data class ApiKeyScopeInfo(
     @FieldDoc("Origin of the scope: \"server\" for built-in scopes, otherwise the id of the plugin that registered it.")
     val source: String,
 )
+
+@Serializable
+@ModelDoc("The API key grants of one REST service.")
+data class ApiServicePermissions(
+    @FieldDoc("Name of the REST service, the first segment of its route paths.")
+    val service: String,
+    @FieldDoc("Scope that grants every route of the service.")
+    val serviceScope: String,
+    @FieldDoc("Scope that grants the read routes (GET) of the service. Null when the service has no read routes.")
+    val readScope: String? = null,
+    @FieldDoc("The methods of the service that a key can be granted one by one.")
+    val methods: List<ApiMethodPermission> = emptyList(),
+)
+
+@Serializable
+@ModelDoc("The API key grant of one REST method.")
+data class ApiMethodPermission(
+    @FieldDoc("Scope that grants only this method.")
+    val scope: String,
+    @FieldDoc("Name of the service method.")
+    val function: String,
+    @FieldDoc("HTTP method of the route.")
+    val httpMethod: String,
+    @FieldDoc("Path of the route, with path parameters in braces.")
+    val path: String,
+    @FieldDoc("Whether only admins can call the method.")
+    val requiresAdmin: Boolean = false,
+    @FieldDoc("Capability a user needs to call the method, if any.")
+    val requiredCapability: UserCapability? = null,
+    @FieldDoc("Whether the current user can grant this method to a key. A key never gets more rights than its owner.")
+    val grantable: Boolean,
+)
