@@ -26,6 +26,7 @@ class EntityChangeSerializerTest {
     )
 
     private val entityId = platformUUIDFromString("00000000-0000-0000-0000-0000000000c1")
+    private val replacedBy = platformUUIDFromString(REPLACED_BY)
 
     private fun change(
         entityType: EntityType = EntityType.SONG,
@@ -135,12 +136,12 @@ class EntityChangeSerializerTest {
 
     @Test
     fun entityChangeRoundTripsInJson() {
-        val change = EntityChange(EntityType.ALBUM, entityId, EntityChangeAspect.MEMBERS, EntityChangeKind.DELETED, CHANGED_AT)
+        val change = EntityChange(EntityType.ALBUM, entityId, EntityChangeAspect.DATA, EntityChangeKind.DELETED, CHANGED_AT, replacedBy)
 
         val json = AppJson.encodeToString(EntityChange.serializer(), change)
 
         assertEquals(
-            "{\"entityType\":\"ALBUM\",\"entityId\":\"$ENTITY_ID\",\"aspect\":\"MEMBERS\",\"kind\":\"DELETED\",\"changedAt\":$CHANGED_AT}",
+            "{\"entityType\":\"ALBUM\",\"entityId\":\"$ENTITY_ID\",\"aspect\":\"DATA\",\"kind\":\"DELETED\",\"changedAt\":$CHANGED_AT,\"replacedBy\":\"$REPLACED_BY\"}",
             json
         )
         assertEquals(change, AppJson.decodeFromString(EntityChange.serializer(), json))
@@ -148,7 +149,7 @@ class EntityChangeSerializerTest {
 
     @Test
     fun entityChangeRoundTripsInCbor() {
-        val change = EntityChange(EntityType.ALBUM, entityId, EntityChangeAspect.MEMBERS, EntityChangeKind.DELETED, CHANGED_AT)
+        val change = EntityChange(EntityType.ALBUM, entityId, EntityChangeAspect.DATA, EntityChangeKind.DELETED, CHANGED_AT, replacedBy)
 
         val bytes = AppCbor.encodeToByteArray(EntityChange.serializer(), change)
 
@@ -176,6 +177,7 @@ class EntityChangeSerializerTest {
 
     private companion object {
         const val ENTITY_ID = "00000000-0000-0000-0000-0000000000c1"
+        const val REPLACED_BY = "00000000-0000-0000-0000-0000000000c2"
         const val CHANGED_AT = 1_790_000_000_000
     }
 }
