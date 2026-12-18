@@ -3,6 +3,8 @@ package dev.dertyp.services
 import dev.dertyp.PlatformUUID
 import dev.dertyp.data.EntityChange
 import dev.dertyp.data.EntityChangeWindow
+import dev.dertyp.data.EntityType
+import dev.dertyp.rpc.annotations.RestGet
 import dev.dertyp.rpc.annotations.RpcDoc
 import dev.dertyp.rpc.annotations.RpcParamDoc
 import kotlinx.coroutines.flow.Flow
@@ -59,7 +61,8 @@ interface IEntityChangeService {
     @RpcDoc(
         "Stream the recorded changes of everything a client gets when it loads a playlist since a time, ordered by time. These are the changes " +
             "of the playlist itself, its contents changing included, of the songs it contains now, of the albums of those songs, of every " +
-            "artist credited on those songs and albums, and of the member artists of credited groups. The caller's LIKE changes of these " +
+            "artist credited on those songs and albums, and of the member artists of credited groups. Songs that were deleted while the " +
+            "playlist contained them are included with their DELETED entry. The caller's LIKE changes of these " +
             "songs, albums and artists and its TIMECODES changes of these songs are part of it. It works for user playlists and global " +
             "playlists alike. The stream completes after the last entry."
     )
@@ -74,11 +77,24 @@ interface IEntityChangeService {
             "The members are expanded to what they contain. A member album brings its songs, a member artist brings its albums, its songs " +
             "and the songs of those albums, and a member playlist brings the songs it contains now. For every song reached that way the " +
             "changes of its album and of its credited artists are returned as well, for every album those of its artists, and for every " +
-            "such artist that is a group those of its member artists. The caller's LIKE changes of these songs, albums and artists and " +
+            "such artist that is a group those of its member artists. Songs and albums that were deleted while the collection, one of its " +
+            "member albums, member artists or member playlists held them are included with their DELETED entry. " +
+            "The caller's LIKE changes of these songs, albums and artists and " +
             "its TIMECODES changes of these songs are part of it. The stream completes after the last entry."
     )
     fun byCollection(
         @RpcParamDoc("The collection unique identifier.") collectionId: PlatformUUID,
+        @RpcParamDoc("The time to read from (epoch milliseconds). Entries changed at or after it are returned.") since: Long
+    ): Flow<EntityChange>
+
+    @RestGet
+    @RpcDoc(
+        "Stream the deleted entities of one type since a time, ordered by time. Every entry has the aspect DATA and the kind DELETED. " +
+            "A client polls it to drop the entities it keeps offline that no longer exist, without naming them. " +
+            "The stream completes after the last entry."
+    )
+    fun deletedSince(
+        @RpcParamDoc("The kind of entity to return deletions of.") entityType: EntityType,
         @RpcParamDoc("The time to read from (epoch milliseconds). Entries changed at or after it are returned.") since: Long
     ): Flow<EntityChange>
 }

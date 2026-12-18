@@ -492,6 +492,13 @@ pub struct IEntityChangeServiceByCollectionArgs {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct IEntityChangeServiceDeletedSinceArgs {
+    #[serde(rename = "entityType")]
+    pub entity_type: EntityType,
+    pub since: i64,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct IFavSyncServiceInsertFavSyncArgs {
     pub service: SyncServiceType,
     #[serde(rename = "syncedAt")]
@@ -2773,6 +2780,8 @@ pub struct EntityChange {
     pub kind: EntityChangeKind,
     #[serde(rename = "changedAt")]
     pub changed_at: i64,
+    #[serde(rename = "replacedBy")]
+    pub replaced_by: Option<PlatformUUID>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
@@ -5469,6 +5478,7 @@ pub trait IEntityChangeService {
     fn by_album(&self, album_id: PlatformUUID, since: i64) -> RpcStream<EntityChange>;
     fn by_playlist(&self, playlist_id: PlatformUUID, since: i64) -> RpcStream<EntityChange>;
     fn by_collection(&self, collection_id: PlatformUUID, since: i64) -> RpcStream<EntityChange>;
+    fn deleted_since(&self, entity_type: EntityType, since: i64) -> RpcStream<EntityChange>;
 }
 
 pub trait IFavSyncService {
@@ -6671,6 +6681,10 @@ impl IEntityChangeService for RpcClient {
     fn by_collection(&self, collection_id: PlatformUUID, since: i64) -> RpcStream<EntityChange> {
         let args = IEntityChangeServiceByCollectionArgs { collection_id, since };
         self.subscribe("IEntityChangeService", "byCollection", &args)
+    }
+    fn deleted_since(&self, entity_type: EntityType, since: i64) -> RpcStream<EntityChange> {
+        let args = IEntityChangeServiceDeletedSinceArgs { entity_type, since };
+        self.subscribe("IEntityChangeService", "deletedSince", &args)
     }
 }
 impl IFavSyncService for RpcClient {

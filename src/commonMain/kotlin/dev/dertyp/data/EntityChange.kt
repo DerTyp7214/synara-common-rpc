@@ -138,7 +138,12 @@ data class EntityChange(
     @Serializable(with = EntityChangeKindSerializer::class)
     val kind: EntityChangeKind,
     @FieldDoc("When the change was recorded (epoch milliseconds).")
-    val changedAt: Long
+    val changedAt: Long,
+    @FieldDoc(
+        "For a DELETED entry of an entity that was merged into another, the unique identifier of the entity of the same type that " +
+            "took its place. A client can move what it kept of the deleted entity to it. Null for every other entry."
+    )
+    val replacedBy: PlatformUUID? = null
 )
 
 @Serializable
