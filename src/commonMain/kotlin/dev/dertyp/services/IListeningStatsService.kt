@@ -6,9 +6,11 @@ import dev.dertyp.data.LinkUnmatchedTrackResult
 import dev.dertyp.data.LinkedListenGroup
 import dev.dertyp.data.LinkedListenGroupKey
 import dev.dertyp.data.ListeningStats
+import dev.dertyp.data.PaginatedResponse
 import dev.dertyp.data.StatsPeriod
 import dev.dertyp.data.StatsRange
 import dev.dertyp.data.TopOrder
+import dev.dertyp.data.UnmatchedListenGroup
 import dev.dertyp.data.UserSong
 import dev.dertyp.rpc.annotations.RestGet
 import dev.dertyp.rpc.annotations.RestPost
@@ -51,6 +53,13 @@ interface IListeningStatsService {
     suspend fun linkUnmatchedTrack(
         @RpcParamDoc("The unmatched track identity and the target library song.") request: LinkUnmatchedTrackRequest,
     ): LinkUnmatchedTrackResult
+
+    @RestGet
+    @RpcDoc("List the current user's listens that are not linked to a library song, grouped by track and ordered by listen count. A group with a recording MBID or MSID can be linked to a song with linkUnmatchedTrack.")
+    suspend fun getUnmatchedListenGroups(
+        @RpcParamDoc("The page index (starting from 0).") page: Int,
+        @RpcParamDoc("Number of groups per page. Clamped to 1..500.") pageSize: Int,
+    ): PaginatedResponse<UnmatchedListenGroup>
 
     @RestGet
     @RpcDoc("List the groups of the current user's listens that are linked to a library song. Each group can be moved to another song with relinkSong.")

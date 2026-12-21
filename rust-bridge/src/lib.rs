@@ -594,6 +594,13 @@ pub struct IListeningStatsServiceGetTopSongsArgs {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct IListeningStatsServiceGetUnmatchedListenGroupsArgs {
+    pub page: i32,
+    #[serde(rename = "pageSize")]
+    pub page_size: i32,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct IListeningStatsServiceRelinkSongArgs {
     #[serde(rename = "fromSongId")]
     pub from_song_id: PlatformUUID,
@@ -3525,6 +3532,26 @@ pub struct LinkUnmatchedTrackResult {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct UnmatchedListenGroup {
+    #[serde(rename = "recordingMbid")]
+    pub recording_mbid: Option<PlatformUUID>,
+    #[serde(rename = "recordingMsid")]
+    pub recording_msid: Option<PlatformUUID>,
+    #[serde(rename = "trackName")]
+    pub track_name: Option<String>,
+    #[serde(rename = "artistName")]
+    pub artist_name: Option<String>,
+    #[serde(rename = "releaseName")]
+    pub release_name: Option<String>,
+    #[serde(rename = "listenCount")]
+    pub listen_count: i64,
+    #[serde(rename = "listenedMs")]
+    pub listened_ms: i64,
+    #[serde(rename = "lastListenedAt")]
+    pub last_listened_at: i64,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct LinkedListenGroup {
     pub key: LinkedListenGroupKey,
     #[serde(rename = "trackName")]
@@ -5551,6 +5578,7 @@ pub trait IListeningStatsService {
     fn get_stats_for_period<'life0, 'async_trait>(&'life0 self, period: StatsPeriod, timezone: String, top_limit: i32, top_order: TopOrder) -> Pin<Box<dyn std::future::Future<Output = Result<ListeningStats, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn get_top_songs<'life0, 'async_trait>(&'life0 self, range: StatsRange, timezone: String, limit: i32, order: TopOrder) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<UserSong>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn link_unmatched_track<'life0, 'async_trait>(&'life0 self, request: LinkUnmatchedTrackRequest) -> Pin<Box<dyn std::future::Future<Output = Result<LinkUnmatchedTrackResult, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+    fn get_unmatched_listen_groups<'life0, 'async_trait>(&'life0 self, page: i32, page_size: i32) -> Pin<Box<dyn std::future::Future<Output = Result<PaginatedResponse<UnmatchedListenGroup>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn get_linked_listen_groups<'life0, 'async_trait>(&'life0 self, song_id: PlatformUUID) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<LinkedListenGroup>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn relink_song<'life0, 'async_trait>(&'life0 self, from_song_id: PlatformUUID, to_song_id: PlatformUUID, groups: Option<Vec<LinkedListenGroupKey>>) -> Pin<Box<dyn std::future::Future<Output = Result<LinkUnmatchedTrackResult, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
 }
@@ -6944,6 +6972,12 @@ impl IListeningStatsService for RpcClient {
     fn link_unmatched_track<'life0, 'async_trait>(&'life0 self, request: LinkUnmatchedTrackRequest) -> Pin<Box<dyn std::future::Future<Output = Result<LinkUnmatchedTrackResult, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
         Box::pin(async move {
             self.call("IListeningStatsService", "linkUnmatchedTrack", &request).await
+        })
+    }
+    fn get_unmatched_listen_groups<'life0, 'async_trait>(&'life0 self, page: i32, page_size: i32) -> Pin<Box<dyn std::future::Future<Output = Result<PaginatedResponse<UnmatchedListenGroup>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            let args = IListeningStatsServiceGetUnmatchedListenGroupsArgs { page, page_size };
+            self.call("IListeningStatsService", "getUnmatchedListenGroups", &args).await
         })
     }
     fn get_linked_listen_groups<'life0, 'async_trait>(&'life0 self, song_id: PlatformUUID) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<LinkedListenGroup>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {

@@ -240,6 +240,27 @@ data class LinkedListenGroup(
 )
 
 @Serializable
+@ModelDoc("A group of the user's listens of one track that is not linked to a library song. Listens are grouped by recording MBID, by recording MSID when there is no MBID, or by track and artist name when there is neither.")
+data class UnmatchedListenGroup(
+    @FieldDoc("The MusicBrainz recording MBID of the group, or null. When recordingMbid and recordingMsid are both null the group cannot be linked.")
+    val recordingMbid: PlatformUUID? = null,
+    @FieldDoc("The ListenBrainz recording MSID of the group, or null. For a group with a recording MBID this is the MSID of the most recent listen that has one.")
+    val recordingMsid: PlatformUUID? = null,
+    @FieldDoc("The track name of the most recent listen in the group, or null if unknown.")
+    val trackName: String? = null,
+    @FieldDoc("The artist name of the most recent listen in the group, or null if unknown.")
+    val artistName: String? = null,
+    @FieldDoc("The release name of the most recent listen in the group, or null if unknown.")
+    val releaseName: String? = null,
+    @FieldDoc("Number of listens in the group, including short plays.")
+    val listenCount: Long,
+    @FieldDoc("Total milliseconds listened across the group. Listens without a known played duration add 0.")
+    val listenedMs: Long,
+    @FieldDoc("Time of the most recent listen in the group (epoch milliseconds).")
+    val lastListenedAt: Long,
+)
+
+@Serializable
 @ModelDoc("Listening statistics for a time range over the user's unified listen history, deduplicated across local scrobbles and ListenBrainz imports.")
 data class ListeningStats(
     @FieldDoc("The requested time range, or null when the statistics were requested for an explicit period.")
