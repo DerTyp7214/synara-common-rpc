@@ -84,6 +84,8 @@ data class TopSongEntry(
     val listenedMs: Long = 0,
     @FieldDoc("Time of the first counted listen of this song (epoch milliseconds). Set in discovery lists, null elsewhere.")
     val firstListenedAt: Long? = null,
+    @FieldDoc("The library songs folded into this entry because they share an ISRC, each with its own counts, ordered by the requested metric. The entry itself shows the first of them with the summed counts. Empty when the entry stands for a single song.")
+    val versions: List<TopSongEntry> = emptyList(),
 )
 
 @Serializable

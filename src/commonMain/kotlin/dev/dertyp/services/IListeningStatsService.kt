@@ -22,7 +22,7 @@ import kotlinx.rpc.annotations.Rpc
 @RpcDoc("Listening statistics over the current user's unified listen history (local scrobbles and ListenBrainz imports), deduplicated across sources.")
 interface IListeningStatsService {
     @RestGet
-    @RpcDoc("Compute listen count, previous-range comparison, top songs/artists/albums, listen clock, streaks, unique counts and new discoveries for a time range.")
+    @RpcDoc("Compute listen count, previous-range comparison, top songs/artists/albums, listen clock, streaks, unique counts and new discoveries for a time range. Library songs sharing an ISRC are ranked and counted as one song entry.")
     suspend fun getStats(
         @RpcParamDoc("The time range to aggregate.") range: StatsRange,
         @RpcParamDoc("IANA timezone for range boundaries, e.g. Europe/Berlin. Invalid or blank falls back to UTC.") timezone: String,
@@ -31,7 +31,7 @@ interface IListeningStatsService {
     ): ListeningStats
 
     @RestGet
-    @RpcDoc("Compute the same statistics as getStats for an explicit period: a calendar month or year, a custom window or the full history. Calendar years also return a monthly breakdown. Periods of at most 366 days also return daily totals.")
+    @RpcDoc("Compute the same statistics as getStats for an explicit period: a calendar month or year, a custom window or the full history. Calendar years also return a monthly breakdown. Periods of at most 366 days also return daily totals. Library songs sharing an ISRC are ranked and counted as one song entry.")
     suspend fun getStatsForPeriod(
         @RpcParamDoc("The period to aggregate. Months must be 1..12, a custom window must end after it starts and span at most 20 years.") period: StatsPeriod,
         @RpcParamDoc("IANA timezone for period boundaries and daily totals, e.g. Europe/Berlin. Invalid or blank falls back to UTC.") timezone: String,
@@ -40,7 +40,7 @@ interface IListeningStatsService {
     ): ListeningStats
 
     @RestGet
-    @RpcDoc("Return the current user's most played songs in a time range as a playable list, ranked by the given metric. Songs that are not in the library are left out.")
+    @RpcDoc("Return the current user's most played songs in a time range as a playable list, ranked by the given metric. Songs that are not in the library are left out. Library songs sharing an ISRC are ranked as one song by their summed counts and returned once, as the one ranked highest by the given metric.")
     suspend fun getTopSongs(
         @RpcParamDoc("The time range to aggregate.") range: StatsRange,
         @RpcParamDoc("IANA timezone for range boundaries, e.g. Europe/Berlin. Invalid or blank falls back to UTC.") timezone: String,

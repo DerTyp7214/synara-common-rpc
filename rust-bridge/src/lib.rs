@@ -3429,6 +3429,7 @@ pub struct TopSongEntry {
     pub listened_ms: i64,
     #[serde(rename = "firstListenedAt")]
     pub first_listened_at: Option<i64>,
+    pub versions: Vec<TopSongEntry>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
