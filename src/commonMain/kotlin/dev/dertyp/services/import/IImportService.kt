@@ -2,6 +2,7 @@
 
 package dev.dertyp.services.import
 
+import dev.dertyp.PlatformLocalDate
 import dev.dertyp.PlatformUUID
 import dev.dertyp.PrefixedId
 import dev.dertyp.data.RequiresAdmin
@@ -9,6 +10,7 @@ import dev.dertyp.data.RequiresCapability
 import dev.dertyp.data.UserCapability
 import dev.dertyp.randomPlatformUUID
 import dev.dertyp.rpc.annotations.*
+import dev.dertyp.serializers.LocalDateSerializer
 import dev.dertyp.serializers.UUIDSerializer
 import dev.dertyp.services.metadata.IMetadataService
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -133,6 +135,19 @@ interface IImportService {
         @RpcParamDoc("Filter by artist name.") artist: String? = null,
         @RpcParamDoc("Maximum number of results.") count: Int = 50
     ): List<ImportSong>
+
+    @RestGet
+    @RestPath("albums")
+    @RpcDoc(
+        "Search for albums directly. Import a hit with its id as an album, e.g. IntakeItem.Id with contentType ALBUM or importIds with type ALBUM; IAlbumService.byOriginalIds tells which hits are already in the library.",
+        errors = ["IllegalStateException"]
+    )
+    suspend fun searchAlbums(
+        @RpcParamDoc("General search query.") query: String? = null,
+        @RpcParamDoc("Filter by album title.") title: String? = null,
+        @RpcParamDoc("Filter by artist name.") artist: String? = null,
+        @RpcParamDoc("Maximum number of results.") count: Int = 50
+    ): List<ImportAlbum>
 }
 
 data class IdsWrapper(
@@ -306,4 +321,28 @@ data class ImportSong(
     val cover: Map<Int, String>,
     @FieldDoc("Whether the track is marked explicit. Null when unknown.")
     val explicit: Boolean? = null,
+)
+
+@Serializable
+@ModelDoc("Metadata for an album found.")
+data class ImportAlbum(
+    @FieldDoc("The album ID.")
+    val id: String,
+    @FieldDoc("The title of the album.")
+    val title: String,
+    @FieldDoc("Collection of artist names.")
+    val artists: List<String>,
+    @FieldDoc("Map of cover image sizes to URLs.")
+    val cover: Map<Int, String>,
+    @Serializable(with = LocalDateSerializer::class)
+    @FieldDoc("The date the album was released. Null when unknown.")
+    val releaseDate: PlatformLocalDate? = null,
+    @FieldDoc("Number of tracks in the album. Null when unknown.")
+    val trackCount: Int? = null,
+    @FieldDoc("Whether the album is marked explicit. Null when unknown.")
+    val explicit: Boolean? = null,
+    @FieldDoc("The release type as reported by the provider: album, ep or single. Null when unknown.")
+    val albumType: String? = null,
+    @FieldDoc("The barcode or UPC of the album. Null when unknown.")
+    val upc: String? = null,
 )

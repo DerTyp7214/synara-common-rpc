@@ -1536,6 +1536,14 @@ pub struct IImportServiceSearchArgs {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct IImportServiceSearchAlbumsArgs {
+    pub query: Option<String>,
+    pub title: Option<String>,
+    pub artist: Option<String>,
+    pub count: i32,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ILinkResolverServiceResolvePlatformLinksArgs {
     pub urls: Vec<String>,
     pub isrc: Option<String>,
@@ -5198,6 +5206,22 @@ pub struct ImportSong {
     pub explicit: Option<bool>,
 }
 
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct ImportAlbum {
+    pub id: String,
+    pub title: String,
+    pub artists: Vec<String>,
+    pub cover: std::collections::HashMap<i32, String>,
+    #[serde(rename = "releaseDate")]
+    pub release_date: Option<PlatformDateTime>,
+    #[serde(rename = "trackCount")]
+    pub track_count: Option<i32>,
+    pub explicit: Option<bool>,
+    #[serde(rename = "albumType")]
+    pub album_type: Option<String>,
+    pub upc: Option<String>,
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub enum Feature {
     #[serde(rename = "SEARCH_ARTISTS")]
@@ -5277,6 +5301,9 @@ pub struct IMetadataServiceAlbum {
     #[serde(rename = "additionalTitles")]
     pub additional_titles: Vec<String>,
     pub barcode: Option<String>,
+    pub explicit: Option<bool>,
+    #[serde(rename = "albumType")]
+    pub album_type: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -5947,6 +5974,7 @@ pub trait IImportService {
     fn get_auth_url<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<String, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn kill_all_child_processes<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<(), String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn search<'life0, 'async_trait>(&'life0 self, query: Option<String>, title: Option<String>, artist: Option<String>, count: i32) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<ImportSong>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+    fn search_albums<'life0, 'async_trait>(&'life0 self, query: Option<String>, title: Option<String>, artist: Option<String>, count: i32) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<ImportAlbum>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
 }
 
 pub trait ILinkResolverService {
@@ -8456,6 +8484,12 @@ impl IImportService for RpcClient {
         Box::pin(async move {
             let args = IImportServiceSearchArgs { query, title, artist, count };
             self.call("IImportService", "search", &args).await
+        })
+    }
+    fn search_albums<'life0, 'async_trait>(&'life0 self, query: Option<String>, title: Option<String>, artist: Option<String>, count: i32) -> Pin<Box<dyn std::future::Future<Output = Result<Vec<ImportAlbum>, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            let args = IImportServiceSearchAlbumsArgs { query, title, artist, count };
+            self.call("IImportService", "searchAlbums", &args).await
         })
     }
 }

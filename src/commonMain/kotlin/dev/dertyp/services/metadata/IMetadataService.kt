@@ -402,7 +402,11 @@ interface IMetadataService {
         @FieldDoc("Alternative titles for the album.")
         val additionalTitles: List<String> = emptyList(),
         @FieldDoc("The barcode or UPC of the album.")
-        val barcode: String? = null
+        val barcode: String? = null,
+        @FieldDoc("Whether the album is marked explicit. Null when unknown.")
+        val explicit: Boolean? = null,
+        @FieldDoc("The release type as reported by the provider: album, ep or single. Null when unknown.")
+        val albumType: String? = null,
     ) : BaseMetadata()
 
     @Serializable
