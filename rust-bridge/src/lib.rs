@@ -1729,6 +1729,11 @@ pub struct IMusicBrainzServiceSearchReleaseByBarcodeArgs {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct IndexPathsRequest {
+    pub paths: Vec<String>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Album {
     pub id: PlatformUUID,
     pub name: String,
@@ -2775,6 +2780,29 @@ pub struct CustomMetadata {
     pub genre: Option<String>,
     #[serde(rename = "coverData")]
     pub cover_data: Option<serde_bytes::ByteBuf>,
+    #[serde(rename = "albumArtists")]
+    pub album_artists: Option<Vec<String>>,
+    #[serde(rename = "trackNumber")]
+    pub track_number: Option<i32>,
+    #[serde(rename = "trackTotal")]
+    pub track_total: Option<i32>,
+    #[serde(rename = "discNumber")]
+    pub disc_number: Option<i32>,
+    #[serde(rename = "discTotal")]
+    pub disc_total: Option<i32>,
+    #[serde(rename = "releaseDate")]
+    pub release_date: Option<String>,
+    pub isrc: Option<String>,
+    pub barcode: Option<String>,
+    #[serde(rename = "musicBrainzRecordingId")]
+    pub music_brainz_recording_id: Option<String>,
+    #[serde(rename = "musicBrainzReleaseId")]
+    pub music_brainz_release_id: Option<String>,
+    #[serde(rename = "musicBrainzReleaseGroupId")]
+    pub music_brainz_release_group_id: Option<String>,
+    #[serde(rename = "sourceUrl")]
+    pub source_url: Option<String>,
+    pub explicit: Option<bool>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -5366,6 +5394,7 @@ pub struct MusicBrainzTrack {
 
 pub trait IIndexer {
     fn start(&self, ) -> RpcStream<String>;
+    fn index_paths(&self, request: IndexPathsRequest) -> RpcStream<String>;
 }
 
 pub trait IAlbumService {
@@ -6101,6 +6130,9 @@ impl RpcClient {
 impl IIndexer for RpcClient {
     fn start(&self, ) -> RpcStream<String> {
         self.subscribe("IIndexer", "start", &())
+    }
+    fn index_paths(&self, request: IndexPathsRequest) -> RpcStream<String> {
+        self.subscribe("IIndexer", "indexPaths", &request)
     }
 }
 impl IAlbumService for RpcClient {
