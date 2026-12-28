@@ -1729,11 +1729,6 @@ pub struct IMusicBrainzServiceSearchReleaseByBarcodeArgs {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct IndexPathsRequest {
-    pub paths: Vec<String>,
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Album {
     pub id: PlatformUUID,
     pub name: String,
@@ -5394,7 +5389,7 @@ pub struct MusicBrainzTrack {
 
 pub trait IIndexer {
     fn start(&self, ) -> RpcStream<String>;
-    fn index_paths(&self, request: IndexPathsRequest) -> RpcStream<String>;
+    fn index_paths(&self, paths: Vec<String>) -> RpcStream<String>;
 }
 
 pub trait IAlbumService {
@@ -6131,8 +6126,8 @@ impl IIndexer for RpcClient {
     fn start(&self, ) -> RpcStream<String> {
         self.subscribe("IIndexer", "start", &())
     }
-    fn index_paths(&self, request: IndexPathsRequest) -> RpcStream<String> {
-        self.subscribe("IIndexer", "indexPaths", &request)
+    fn index_paths(&self, paths: Vec<String>) -> RpcStream<String> {
+        self.subscribe("IIndexer", "indexPaths", &paths)
     }
 }
 impl IAlbumService for RpcClient {

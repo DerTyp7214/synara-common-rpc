@@ -19,6 +19,7 @@ private const val REST_POST = "$ANNOTATIONS.RestPost"
 private const val REST_PUT = "$ANNOTATIONS.RestPut"
 private const val REST_DELETE = "$ANNOTATIONS.RestDelete"
 private const val REST_PATH = "$ANNOTATIONS.RestPath"
+private const val REST_BODY = "$ANNOTATIONS.RestBody"
 private const val REST_EXCLUDE = "$ANNOTATIONS.RestExclude"
 private const val REST_PUBLIC = "$ANNOTATIONS.RestPublic"
 private const val REST_FILE_RESPONSE = "$ANNOTATIONS.RestFileResponse"
@@ -211,15 +212,16 @@ class RestDerivation(
 
         val isPath = parameter == typeParameter || parameter == idParameter
         val primitive = types.isPrimitive(type)
-        val source = when {
-            isPath -> ParamSource.PATH
-            method != "GET" && !primitive -> ParamSource.BODY
-            types.isQueryCollection(type) && types.isPrimitive(type) ->
-                if (types.isSet(type)) ParamSource.QUERY_SET else ParamSource.QUERY_LIST
-
-            primitive -> ParamSource.QUERY
-            else -> ParamSource.QUERY_JSON
-        }
+        val restBodyError = if (parameter.hasAnnotation(REST_BODY)) ParamBinding.restBodyError(method, isPath) else null
+        restBodyError?.let { logger.error("[rest-compiler] $ownerName.$functionName parameter $name: $it", parameter) }
+        val source = ParamBinding.source(
+            isPath = isPath,
+            method = method,
+            primitive = primitive,
+            queryCollection = types.isQueryCollection(type),
+            isSet = types.isSet(type),
+            restBody = parameter.hasAnnotation(REST_BODY) && restBodyError == null
+        )
 
         if (isPath && !primitive) {
             logger.error("[rest-compiler] $ownerName.$functionName path parameter $name is not primitive")
@@ -288,6 +290,31 @@ class RestDerivation(
     }
 
     private fun parameterName(parameter: KSValueParameter): String = parameter.name?.asString() ?: "arg"
+}
+
+internal object ParamBinding {
+
+    fun source(
+        isPath: Boolean,
+        method: String,
+        primitive: Boolean,
+        queryCollection: Boolean,
+        isSet: Boolean,
+        restBody: Boolean
+    ): ParamSource = when {
+        isPath -> ParamSource.PATH
+        restBody -> ParamSource.BODY
+        method != "GET" && !primitive -> ParamSource.BODY
+        queryCollection && primitive -> if (isSet) ParamSource.QUERY_SET else ParamSource.QUERY_LIST
+        primitive -> ParamSource.QUERY
+        else -> ParamSource.QUERY_JSON
+    }
+
+    fun restBodyError(method: String, isPath: Boolean): String? = when {
+        isPath -> "@RestBody on a path parameter; a parameter bound as a path segment cannot come from the request body"
+        method == "GET" -> "@RestBody on a GET route; a request body is only bound on POST, PUT and DELETE routes"
+        else -> null
+    }
 }
 
 internal fun KSAnnotated.annotation(qualifiedName: String): KSAnnotation? = annotations.firstOrNull {

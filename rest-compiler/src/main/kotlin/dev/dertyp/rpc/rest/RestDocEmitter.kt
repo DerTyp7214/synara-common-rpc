@@ -156,7 +156,9 @@ class RestDocEmitter(
         out.line("")
         out.line(
             "**Explicit overrides.** `@RestGet`, `@RestPost`, `@RestPut` and `@RestDelete` on the function replace " +
-                "the derived verb; `@RestPath(\"segment\")` replaces the derived segment."
+                "the derived verb; `@RestPath(\"segment\")` replaces the derived segment. `@RestBody` on a " +
+                "parameter binds it from the JSON request body whatever its type; it is rejected on `GET` routes " +
+                "and on path parameters."
         )
         out.line("")
         out.line(
@@ -169,6 +171,7 @@ class RestDocEmitter(
         out.line("| Parameter | Bound as |")
         out.line("| :--- | :--- |")
         out.line("| a path parameter (`type` or the id, see above) | a path segment |")
+        out.line("| a parameter annotated `@RestBody` on a `POST`, `PUT` or `DELETE` route | the JSON request body |")
         out.line("| a primitive | a query parameter |")
         out.line(
             "| a `List` or `Set` of primitives | repeated query values (`name=a&name=b`; one comma-separated " +
