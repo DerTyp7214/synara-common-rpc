@@ -1,6 +1,10 @@
 package dev.dertyp.rpc
 
 import dev.dertyp.data.AuthenticationResponse
+import dev.dertyp.data.LoginOptions
+import dev.dertyp.data.OidcLoginCompletion
+import dev.dertyp.data.OidcLoginRequest
+import dev.dertyp.data.OidcLoginStart
 import dev.dertyp.platformDateFromEpochMilliseconds
 import dev.dertyp.services.IAuthService
 import io.ktor.client.HttpClient
@@ -32,6 +36,12 @@ class ConcurrentRefreshTest {
         }
 
         override suspend fun createDeviceSession(userAgent: String): AuthenticationResponse = error("unused")
+
+        override suspend fun getLoginOptions(): LoginOptions = error("unused")
+
+        override suspend fun startOidcLogin(request: OidcLoginRequest): OidcLoginStart = error("unused")
+
+        override suspend fun finishOidcLogin(completion: OidcLoginCompletion): AuthenticationResponse = error("unused")
     }
 
     private class TokenRpcManager(client: HttpClient, private val authService: IAuthService) : BaseRpcServiceManager(client) {

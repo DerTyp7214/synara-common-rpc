@@ -2363,6 +2363,52 @@ pub struct AuthenticationResponse {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct LoginOptions {
+    #[serde(rename = "passwordLogin")]
+    pub password_login: PasswordLogin,
+    pub oidc: Option<OidcOption>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub enum PasswordLogin {
+    #[serde(rename = "EVERYONE")]
+    Everyone,
+    #[serde(rename = "ADMINS")]
+    Admins,
+    #[serde(rename = "OFF")]
+    Off,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct OidcOption {
+    pub label: String,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct OidcLoginRequest {
+    #[serde(rename = "redirectUri")]
+    pub redirect_uri: String,
+    #[serde(rename = "codeChallenge")]
+    pub code_challenge: String,
+    pub state: String,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct OidcLoginStart {
+    #[serde(rename = "authorizationUrl")]
+    pub authorization_url: String,
+    #[serde(rename = "expiresAt")]
+    pub expires_at: PlatformDate,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct OidcLoginCompletion {
+    pub code: String,
+    #[serde(rename = "codeVerifier")]
+    pub code_verifier: String,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct BackupInfo {
     pub name: String,
     pub size: i64,
@@ -5466,6 +5512,9 @@ pub trait IAuthService {
     fn authenticate<'life0, 'async_trait>(&'life0 self, username: String, password: String) -> Pin<Box<dyn std::future::Future<Output = Result<AuthenticationResponse, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn refresh_token<'life0, 'async_trait>(&'life0 self, refresh_token: String) -> Pin<Box<dyn std::future::Future<Output = Result<AuthenticationResponse, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
     fn create_device_session<'life0, 'async_trait>(&'life0 self, user_agent: String) -> Pin<Box<dyn std::future::Future<Output = Result<AuthenticationResponse, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+    fn get_login_options<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<LoginOptions, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+    fn start_oidc_login<'life0, 'async_trait>(&'life0 self, request: OidcLoginRequest) -> Pin<Box<dyn std::future::Future<Output = Result<OidcLoginStart, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
+    fn finish_oidc_login<'life0, 'async_trait>(&'life0 self, completion: OidcLoginCompletion) -> Pin<Box<dyn std::future::Future<Output = Result<AuthenticationResponse, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait;
 }
 
 pub trait IBackupService {
@@ -6448,6 +6497,21 @@ impl IAuthService for RpcClient {
     fn create_device_session<'life0, 'async_trait>(&'life0 self, user_agent: String) -> Pin<Box<dyn std::future::Future<Output = Result<AuthenticationResponse, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
         Box::pin(async move {
             self.call("IAuthService", "createDeviceSession", &user_agent).await
+        })
+    }
+    fn get_login_options<'life0, 'async_trait>(&'life0 self, ) -> Pin<Box<dyn std::future::Future<Output = Result<LoginOptions, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            self.call("IAuthService", "getLoginOptions", &()).await
+        })
+    }
+    fn start_oidc_login<'life0, 'async_trait>(&'life0 self, request: OidcLoginRequest) -> Pin<Box<dyn std::future::Future<Output = Result<OidcLoginStart, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            self.call("IAuthService", "startOidcLogin", &request).await
+        })
+    }
+    fn finish_oidc_login<'life0, 'async_trait>(&'life0 self, completion: OidcLoginCompletion) -> Pin<Box<dyn std::future::Future<Output = Result<AuthenticationResponse, String>> + Send + 'async_trait>> where 'life0: 'async_trait, Self: 'async_trait {
+        Box::pin(async move {
+            self.call("IAuthService", "finishOidcLogin", &completion).await
         })
     }
 }
